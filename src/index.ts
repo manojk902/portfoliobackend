@@ -7,6 +7,7 @@ import cors from 'cors'
 import DefaultRoute from './route/default.route'
 import connectDB from './config/mongoDb'
 import userRoute from './route/user.route'
+import portfolioRoute from './route/portfolio.route'
 
 
 dotenv.config(); //load env variables
@@ -34,6 +35,9 @@ app.use('/',DefaultRoute)
 
 // --------------------------------------------------------------------------------------USER ROUTE
 app.use('/api/v1/portfolio',userRoute)
+
+// --------------------------------------------------------------------------------------PORTFOLIO ROUTE
+app.use('/api/v1/portfolio',portfolioRoute )
 
 // ---------------------------------------------------------------------------------------LISTEN SERVER
 server.listen(PORT,()=>{
