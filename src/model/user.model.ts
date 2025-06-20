@@ -1,0 +1,91 @@
+import mongoose,{Schema, Document} from 'mongoose';
+
+export interface IUser extends Document{
+    userId:number,
+    firstName:string,
+    lastName:string,
+    email:string,
+    phoneNo:number,
+    profilePhoto:string,
+    designation:string,
+    city:string,
+    state:string,
+    country:string,
+    socialLinks:string[],
+    dob:Date,
+    gender:string,
+    createdAt:Date,
+    updatedAt:Date,
+}
+
+const UserSchema: Schema = new Schema<IUser>(
+  {
+    userId: {
+      type: Number,
+      required: true,
+      unique: true,
+    },
+    firstName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    lastName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    phoneNo: {
+      type: Number,
+      required: true,
+      unique: true,
+    },
+    profilePhoto: {
+      type: String,
+      default: '',
+    },
+    designation: {
+      type: String,
+      default: '',
+    },
+    city: {
+      type: String,
+      required:true,
+    },
+    state: {
+      type: String,
+      required:true,
+    },
+    country: {
+      type: String,
+      required:true,
+    },
+    socialLinks: {
+      type: [String],
+      default: [],
+    },
+    dob: {
+      type: Date,
+      required: true,
+    },
+    gender: {
+      type: String,
+      enum: ['male', 'female', 'other'],
+      required: true,
+    },
+  },
+  {
+    timestamps: true, // auto-manage createdAt & updatedAt
+  }
+);
+
+const UserModel = mongoose.model<IUser>('User', UserSchema)
+
+export default UserModel;
