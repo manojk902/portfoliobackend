@@ -1,9 +1,9 @@
 import { Request, Response } from 'express'
-import { createUser, findUserByUserId, updateUserByUserId } from '../service/user.service'
+import { createUser, findUserByUserName, updateUserByUserId } from '../service/user.service'
 import { userValidationSchema } from '../validators/data.validator';
 
 
-// create user------------------------------------------------------------
+// --------------------------------------------------------------------------------------CREATE USER
 export const registerUser = async (req: Request, res: Response) => {
     try {
         const parsed = userValidationSchema.safeParse(req.body)
@@ -15,15 +15,15 @@ export const registerUser = async (req: Request, res: Response) => {
             })
         }
 
-        const { userId } = req.body;
+        const { userName } = req.body;
 
         // ✅ Check for required fields
-        if (!userId) {
-            return res.status(400).json({ status: "required", message: "User ID is required in body" });
+        if (!userName) {
+            return res.status(400).json({ status: "required", message: "User Name is required in body" });
         }
 
         // ✅ Check if user already exists
-        const existing = await findUserByUserId(userId);
+        const existing = await findUserByUserName(userName);
         if (existing) {
             return res.status(400).json({ status: "exist", message: "User already exists" });
         }
@@ -37,7 +37,7 @@ export const registerUser = async (req: Request, res: Response) => {
     }
 };
 
-// update user---------------------------------------------------------------------------
+// ------------------------------------------------------------------------------------------UPDATE USER
 export const updateUser = async (req: Request, res: Response) => {
     try {
         const { userId } = req.body;
@@ -55,6 +55,28 @@ export const updateUser = async (req: Request, res: Response) => {
         return res.status(200).json({ status: "success", message: "User updated successfully!", user: updatedUser })
     } catch (error) {
         return res.status(500).json({ status: "error", message: "Server error", error });
+
+    }
+}
+
+
+// --------------------------------------------------------------------------------------FETCH USER BY ID
+export const fetchUserByUserId = async (req: Request, res: Response) => {
+    try {
+        const { userName } = req.params;
+        if (!userName) {
+            return res.status(403).json({ status: "required", message: "userName required in param" })
+        }
+        const fetchedUsed = await findUserByUserName(userName);
+        if (fetchedUsed) {
+            return res.status(200).json({ status: "success", message: "User found successfully!", fetchedUsed })
+        }else{
+            return res.status(402).json({ status: "error", message: "User not found!", fetchedUsed })
+        }
+
+
+    } catch (error) {
+        return res.status(400).json({ status: "error", message: "SERVER ERROR", error })
 
     }
 }

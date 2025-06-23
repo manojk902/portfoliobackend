@@ -5,8 +5,8 @@ export const createPortfolio = async (portfolioData:Partial<IPortfolio>)=>{
     return await portfolio.save();
 }
 
-export const findPortfolioByUserId = async (userId:number)=>{
-    return await PortfolioModel.findOne({userId})
+export const findPortfolioByUserName = async (userName:string)=>{
+    return await PortfolioModel.findOne({userName})
 }
 
 export const updatePortfolioByUserId = async (userId:number, updateData:Partial<any> )=>{

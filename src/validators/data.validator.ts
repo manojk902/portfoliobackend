@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
-// users validator------------------------------------------
+//--------------------------------------------------------------------------USER VALIDATORS
 export const userValidationSchema = z.object({
     userId: z.number().min(1, "User id is required"),
+    userName:z.string().min(1, "User name is required"),
     firstName: z.string().min(1, "First name is required"),
     lastName: z.string().min(1, "Last name is required"),
     email: z.string().email().min(1, "Email is required"),
@@ -18,7 +19,7 @@ export const userValidationSchema = z.object({
 })
 
 
-// portfolio validator-------------------------------------
+// -------------------------------------------------------------------------PORTFOLIO VALIDATORS
 export const projectValidationSchema = z.object({
     name: z.string().min(1, "Project name is required"),
     description: z.string().min(1, "Project description is required"),
@@ -29,8 +30,62 @@ export const projectValidationSchema = z.object({
 
 export const portfolioValidationSchema = z.object({
     userId: z.number().min(1, "User id is required"),
+    userName: z.string().min(1, "User name is required"),
     title: z.string().min(1, "Title is required"),
     about: z.string().min(1, "About is required"),
     skills: z.array(z.string()).default([]),
     projects: z.array(projectValidationSchema).default([]),
 })
+
+
+// ----------------------------------------------------------------------CV VALIDATORS
+const experienceSchema = z.object({
+  jobTitle: z.string().min(1, "jobTitle is required"),
+  company: z.string().min(1, "company name is required"),
+  location: z.string().min(1, "location is required"),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  description: z.string().min(1, "description is required"),
+});
+
+const educationSchema = z.object({
+  collage: z.string().min(1, "collage is required"),
+  course: z.string().min(1, "course is required"),
+  fieldOfStudy: z.string().min(1, "fieldOfStudy is required"),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  grade: z.string().min(1, "grade is required"),
+  location: z.string().min(1, "location is required"),
+});
+
+const certificationSchema = z.object({
+  name: z.string().min(1, "name is required"),
+  institute: z.string().min(1, "institute is required"),
+  issueDate: z.coerce.date(),
+});
+
+const languageSchema = z.object({
+  language: z.string().min(1, "language is required"),
+  proficiency: z.enum(["normal", "good", "very-good", "excelent"]),
+});
+
+const awardSchema = z.object({
+  title: z.string().min(1, "title is required"),
+  issuer: z.string().min(1, "issuer is required"),
+  date: z.coerce.date(),
+  description: z.string().min(1, "description is require"),
+});
+
+export const cvValidationSchema = z.object({
+  userId: z.number().min(1, "userId is must required"), 
+  userName: z.string().min(1, "User name is required"),
+  summary: z.string().min(1, "summary is required"),
+
+  experience: z.array(experienceSchema).optional().default([]),
+  education: z.array(educationSchema).optional().default([]),
+  skills: z.array(z.string()).optional().default([]),
+  certifications: z.array(certificationSchema).optional().default([]),
+  languages: z.array(languageSchema).optional().default([]),
+  interests: z.array(z.string()).optional().default([]),
+  awards: z.array(awardSchema).optional().default([]),
+});

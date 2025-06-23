@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerUser, updateUser } from "../controller/user.controller";
+import { registerUser, updateUser , fetchUserByUserId} from "../controller/user.controller";
 
 const router = Router();
 
@@ -8,5 +8,8 @@ router.post("/register",registerUser)
 
 // update
 router.put("/update-user",updateUser)
+
+// fetch
+router.get("/user-details/:userName", fetchUserByUserId)
 
 export default router;

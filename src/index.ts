@@ -8,6 +8,9 @@ import DefaultRoute from './route/default.route'
 import connectDB from './config/mongoDb'
 import userRoute from './route/user.route'
 import portfolioRoute from './route/portfolio.route'
+import cvRoute from './route/cv.route'
+import allDetaildRoute from './route/allDetails.route'
+import searchUsersRoute from './route/searchUser.route'
 
 
 dotenv.config(); //load env variables
@@ -38,6 +41,15 @@ app.use('/api/v1/portfolio',userRoute)
 
 // --------------------------------------------------------------------------------------PORTFOLIO ROUTE
 app.use('/api/v1/portfolio',portfolioRoute )
+
+// --------------------------------------------------------------------------------------CV ROUTE
+app.use('/api/v1/portfolio', cvRoute)
+
+// --------------------------------------------------------------------------------------ALL DETAILS ROUTE
+app.use('/api/v1/portfolio', allDetaildRoute)
+
+// --------------------------------------------------------------------------------------SEARCH USER
+app.use('/api/v1/portfolio', searchUsersRoute)
 
 // ---------------------------------------------------------------------------------------LISTEN SERVER
 server.listen(PORT,()=>{

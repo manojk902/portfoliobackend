@@ -1,5 +1,4 @@
 import mongoose, {Schema, Document} from "mongoose";
-import UserModel from "./user.model";
 
 interface IProject{
     name: string;
@@ -11,6 +10,7 @@ interface IProject{
 
 export interface IPortfolio extends Document {
     userId : number;
+    userName:string;
     title : string;
     about : string;
     skills : string[];
@@ -23,7 +23,14 @@ const portfolioSchema: Schema = new Schema<IPortfolio>(
   {
     userId: {
       type: Number,
+      unique:true,
       required: true,
+    },
+    userName:{
+      type:String,
+      required:true,
+      unique:true,
+      lowercase: true
     },
     title: {
       type: String,

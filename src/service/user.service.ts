@@ -5,8 +5,8 @@ export const createUser = async (userData:Partial<IUser>)=>{
     return await user.save();
 }
 
-export const findUserByUserId =async (userId:number)=>{
-    return await UserModel.findOne({userId})
+export const findUserByUserName =async (userName:string)=>{
+    return await UserModel.findOne({userName})
 }
 
 export const updateUserByUserId = async (userId:number, updateData: Partial<any>)=>{

@@ -1,0 +1,75 @@
+import { Request, Response } from 'express'
+import { cvValidationSchema } from '../validators/data.validator'
+import { createCv, findCvByUserName, updateCvByUserId } from '../service/cv.service'
+
+// ------------------------------------------------------------------------------CREATE CV
+export const cvController = async (req: Request, res: Response) => {
+    try {
+        const parsed = cvValidationSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(403).json({
+                status: "validation_error",
+                message: "invalid cv inputes",
+                errors: parsed.error.format()
+            })
+        }
+        const { userName } = req.body;
+
+        // check for userId
+        if (!userName) {
+            return res.status(400).json({ status: "required", message: "userName is required" })
+        }
+
+        // check for cv exist
+        const cvExist = await findCvByUserName(userName);
+        if (cvExist) {
+            return res.status(201).json({ status: "exist", message: "cv is already exist" })
+        }
+
+        // create new cv
+        const cv = await createCv(req.body)
+        return res.status(200).json({ status: "success", message: "cv is created successfully!", cv })
+    } catch (error) {
+        return res.status(500).json({status:"error", message:"Server error", error})
+    }
+}
+
+
+// ------------------------------------------------------------------------------------UPDATE CV
+export const updateCv = async (req: Request, res: Response) => {
+    try {
+        const { userId } = req.body;
+        const updateData = req.body;
+
+        if (!userId) {
+            return res.status(400).json({ status: "required", message: "UserId is required in body" })
+        }
+
+        const updatedCv = await updateCvByUserId(userId, updateData);
+        if (!updatedCv) {
+            return res.status(404).json({ status: "not-found", message: "CV not found" })
+        }
+        return res.status(200).json({ status: "success", message: "CV updated successfully", updatedCv })
+    } catch (error) {
+        return res.status(500).json({status:"error", message:"Server error", error})
+    }
+}
+
+// -----------------------------------------------------------------------------------------FETCH CV BY ID
+export const fetchCvById = async (req: Request, res: Response) => {
+    try {
+        const { userName } = req.params;
+        if (!userName) {
+            return res.status(403).json({ status: "required", message: "userName required in param" })
+        }
+        const fetchedCv = await findCvByUserName(userName);
+        if (fetchedCv) {
+            return res.status(200).json({ status: "success", message: "Cv found successfully!", fetchedCv })
+        } else {
+            return res.status(402).json({ status: "error", message: "Cv not found!", fetchedCv })
+        }
+    } catch (error) {
+        return res.status(400).json({ status: "error", message: "SERVER ERROR", error })
+
+    }
+}
