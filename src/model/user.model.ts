@@ -10,6 +10,7 @@ export interface IUser extends Document{
     profilePhoto:string,
     designation:string,
     city:string,
+    pinCode:number,
     state:string,
     country:string,
     socialLinks:string[],
@@ -65,6 +66,10 @@ const UserSchema: Schema = new Schema<IUser>(
     },
     city: {
       type: String,
+      required:true,
+    },
+    pinCode:{
+      type:String,
       required:true,
     },
     state: {

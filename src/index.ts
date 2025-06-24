@@ -12,6 +12,7 @@ import portfolioRoute from './route/portfolio.route'
 import cvRoute from './route/cv.route'
 import allDetaildRoute from './route/allDetails.route'
 import searchUsersRoute from './route/searchUser.route'
+import allUsersDetailsRoute from './route/allUsersDetails.route'
 
 
 dotenv.config(); //load env variables
@@ -55,6 +56,8 @@ app.use('/api/v1/portfolio', allDetaildRoute)
 // --------------------------------------------------------------------------------------SEARCH USER
 app.use('/api/v1/portfolio', searchUsersRoute)
 
+// --------------------------------------------------------------------------------------ALL USERS DETAILS
+app.use('/api/v1/portfolio', allUsersDetailsRoute)
 // ---------------------------------------------------------------------------------------LISTEN SERVER
 server.listen(PORT,()=>{
     console.log("Portfolio Backend Run On : ", BASE_URL_SERVER)

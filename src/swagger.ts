@@ -16,7 +16,7 @@ const options = {
             url: `${process.env.BASE_URL_SERVER}/api/v1/portfolio`
         }]
     },
-    apis: [`./src/route/*.route.ts`]
+    apis: ["./src/route/**/*.ts"]
 };
 
 const swaggerSpec = swaggerJsDoc(options);

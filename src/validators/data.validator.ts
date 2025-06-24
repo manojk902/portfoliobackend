@@ -11,6 +11,7 @@ export const userValidationSchema = z.object({
     profilePhoto: z.string().optional().default(''),
     designation: z.string().optional().default(''),
     city: z.string().min(1, "City is required"),
+    pinCode : z.number().min(1, "Pin code is required"),
     state: z.string().min(1, "State is required"),
     country: z.string().min(1, "Country is required"),
     socialLinks: z.array(z.string()).optional().default([]),
