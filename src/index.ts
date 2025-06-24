@@ -2,6 +2,7 @@ import express from 'express'
 import http from 'http'
 import dotenv from 'dotenv'
 import cors from 'cors'
+import { swaggerSpec, swaggerUi } from './swagger'
 
 // file imports
 import DefaultRoute from './route/default.route'
@@ -32,6 +33,9 @@ const PORT = process.env.PORT;
 const BASE_URL_SERVER = process.env.BASE_URL_SERVER;
 
 console.log(PORT, BASE_URL_SERVER)
+
+// -------------------------------------------------------------------------------------SWAGGER DOCS
+app.use('/api/v1/portfolio/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 
 // --------------------------------------------------------------------------------------DEFAULT ROUTE
 app.use('/',DefaultRoute)
