@@ -1,8 +1,10 @@
-import { Router } from "express";
+import { Request, Response, Router } from "express";
 import { Default } from "../controller/default.controller";
 
 const router = Router();
 
-router.get("/",Default)
+router.get("/",(req:Request, res:Response)=>{
+    Default
+})
 
 export default router;
