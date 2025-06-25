@@ -16,6 +16,12 @@ export const registerUser = async (req: Request, res: Response) => {
         }
 
         const { userName } = req.body;
+        const userData = req.body
+        const imageFile = req.file;
+
+        if(imageFile){
+            userData.profilePhoto = imageFile.filename;
+        }
 
         // ✅ Check for required fields
         if (!userName) {
@@ -29,7 +35,7 @@ export const registerUser = async (req: Request, res: Response) => {
         }
 
         // ✅ Create new user
-        const user = await createUser(req.body);
+        const user = await createUser(userData);
         return res.status(201).json({ status: "success", message: "User created successfully!", user });
 
     } catch (error) {
@@ -42,6 +48,10 @@ export const updateUser = async (req: Request, res: Response) => {
     try {
         const { userId } = req.body;
         const updateData = req.body;
+        const imageFile = req.file;
+        if(imageFile){
+            updateData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
+        }
 
         if (!userId) {
             return res.status(400).json({ status: "required", message: "userId is required in body" });
