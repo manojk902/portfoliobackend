@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import { allDetailsController } from "../controller/allDetails.controller";
 
 const router = Router();
@@ -62,10 +62,13 @@ const router = Router();
  *                 message:
  *                   type: string
  *                   example: not found any details
+ * 
  *       400:
  *         description: Server error
  */
 
-router.get("/all-details/:userName", allDetailsController);
+router.get("/all-details/:userName", (req: Request, res: Response) => {
+  allDetailsController(req, res);
+});
 
 export default router;

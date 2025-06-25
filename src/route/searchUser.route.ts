@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Request, Response, Router } from "express";
 import { searchUsersController } from "../controller/searchUser.controller";
 
 const router = Router();
@@ -78,6 +78,8 @@ const router = Router();
  *         description: Server error
  */
 
-router.get("/search-user", searchUsersController);
+router.get("/search-user", (req: Request, res: Response) => {
+    searchUsersController(req, res)
+});
 
 export default router;

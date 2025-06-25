@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Request, Response, Router } from "express";
 import { getAllUsersDetailsController } from "../controller/allUsersDetails.controller";
 
 const router = Router();
@@ -44,6 +44,8 @@ const router = Router();
  *                       cvDetails:
  *                         type: object
  */
-router.get("/all-users-details", getAllUsersDetailsController);
+router.get("/all-users-details", (req:Request, res:Response)=>{
+getAllUsersDetailsController(req, res)
+} );
 
 export default router;

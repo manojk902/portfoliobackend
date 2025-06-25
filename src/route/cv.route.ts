@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Request, Response, Router } from "express";
 import { cvController, updateCv, fetchCvById } from "../controller/cv.controller";
 
 const router = Router();
@@ -127,7 +127,9 @@ const router = Router();
  *       400:
  *         description: Validation failed or already exists
  */
-router.post("/create-cv", cvController);
+router.post("/create-cv", (req: Request, res: Response) => {
+    cvController(req, res)
+});
 
 /**
  * @swagger
@@ -182,7 +184,9 @@ router.post("/create-cv", cvController);
  *       404:
  *         description: CV not found
  */
-router.put("/update-cv", updateCv);
+router.put("/update-cv", (req: Request, res: Response) => {
+    updateCv(req, res)
+});
 
 /**
  * @swagger
@@ -203,6 +207,8 @@ router.put("/update-cv", updateCv);
  *       404:
  *         description: CV not found
  */
-router.get("/cv-details/:userName", fetchCvById);
+router.get("/cv-details/:userName", (req: Request, res: Response) => {
+    fetchCvById(req, res)
+});
 
 export default router;

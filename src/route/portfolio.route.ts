@@ -1,5 +1,5 @@
-import { Router } from "express";
-import { portfolioController, updatePortfolio , fetchPortfolioById } from "../controller/portfolio.controller";
+import { Request, Response, Router } from "express";
+import { portfolioController, updatePortfolio, fetchPortfolioById } from "../controller/portfolio.controller";
 
 const router = Router();
 
@@ -72,7 +72,9 @@ const router = Router();
  *       400:
  *         description: Missing required fields or already exists
  */
-router.post("/create-portfolio", portfolioController);
+router.post("/create-portfolio", (req: Request, res: Response) => {
+    portfolioController(req, res)
+});
 
 /**
  * @swagger
@@ -124,7 +126,9 @@ router.post("/create-portfolio", portfolioController);
  *       404:
  *         description: Portfolio not found
  */
-router.put("/update-portfolio", updatePortfolio);
+router.put("/update-portfolio", (req: Request, res: Response) => {
+    updatePortfolio(req, res)
+});
 
 /**
  * @swagger
@@ -145,6 +149,8 @@ router.put("/update-portfolio", updatePortfolio);
  *       404:
  *         description: Portfolio not found
  */
-router.get("/portfolio-details/:userName", fetchPortfolioById);
+router.get("/portfolio-details/:userName", (req: Request, res: Response) => {
+    fetchPortfolioById(req, res)
+});
 
 export default router;

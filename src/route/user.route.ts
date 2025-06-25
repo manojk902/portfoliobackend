@@ -1,5 +1,5 @@
-import { Router } from "express";
-import { registerUser, updateUser , fetchUserByUserId} from "../controller/user.controller";
+import { Request, Response, Router } from "express";
+import { registerUser, updateUser, fetchUserByUserId } from "../controller/user.controller";
 
 const router = Router();
 
@@ -66,7 +66,9 @@ const router = Router();
  *       400:
  *         description: Validation error or user exists
  */
-router.post("/register",registerUser)
+router.post("/register", (req: Request, res: Response) => {
+    registerUser(req, res)
+})
 
 // -----------------------------------------------------------------------------------------UPDATE
 /**
@@ -100,7 +102,9 @@ router.post("/register",registerUser)
  *       404:
  *         description: User not found
  */
-router.put("/update-user",updateUser)
+router.put("/update-user", (req: Request, res: Response) => {
+    updateUser(req, res)
+})
 
 // -----------------------------------------------------------------------------------------FETCH
 /**
@@ -122,6 +126,8 @@ router.put("/update-user",updateUser)
  *       404:
  *         description: User not found
  */
-router.get("/user-details/:userName", fetchUserByUserId)
+router.get("/user-details/:userName", (req: Request, res: Response) => {
+    fetchUserByUserId(req, res)
+})
 
 export default router;

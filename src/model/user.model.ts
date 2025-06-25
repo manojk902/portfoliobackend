@@ -68,8 +68,8 @@ const UserSchema: Schema = new Schema<IUser>(
       type: String,
       required:true,
     },
-    pinCode:{
-      type:String,
+    pinCode: {
+      type:Number,
       required:true,
     },
     state: {
