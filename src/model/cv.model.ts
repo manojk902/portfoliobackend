@@ -1,7 +1,8 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { IProject } from "./portfolio.model";
 import { string } from "zod";
 
-interface Experience {
+export interface Experience {
     jobTitle: string;
     company: string;
     location: string;
@@ -10,7 +11,7 @@ interface Experience {
     description: string;
 }
 
-interface Education {
+export interface Education {
     collage: string;
     course: string;
     feildOfStudy: string;
@@ -20,18 +21,18 @@ interface Education {
     location: string;
 }
 
-interface Certification {
+export interface Certification {
     name: string;
     institute: string;
     issueDate: Date;
 }
 
-interface Languages {
+export interface Languages {
     language: string;
     proficiency: string;
 }
 
-interface Award {
+export interface Award {
     title: string;
     issuer: string;
     date: Date;
@@ -47,7 +48,9 @@ export interface ICV extends Document {
     skills: string[];
     certifications: Certification[];
     languages: Languages[];
+    achievements: string[];
     interests: string[];
+    projects: IProject[];
     awards: Award[];
     createdAt: Date;
     updatedAt: Date;
@@ -164,6 +167,11 @@ const cvSchema: Schema<ICV> = new Schema(
         interests: {
             type: [String],
         },
+        achievements: {
+            type: [String],
+            required: true,
+            default: []
+        },
         awards: [
             {
                 title: {
@@ -177,6 +185,33 @@ const cvSchema: Schema<ICV> = new Schema(
                 },
                 description: {
                     type: String
+                },
+            },
+        ],
+        projects: [
+            {
+                name: {
+                    type: String,
+                    required: true,
+                },
+                description: {
+                    type: String,
+                    required: true,
+                },
+                url: {
+                    type: String,
+                    required: false,
+                    default: ""
+                },
+                technologies: {
+                    type: [String],
+                    required: true,
+                    default: [],
+                },
+                images: {
+                    type: [String],
+                    required: true,
+                    default: [],
                 },
             },
         ],

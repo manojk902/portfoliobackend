@@ -1,40 +1,50 @@
-import mongoose, {Schema, Document} from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
+import { Certification, Education, Experience, Languages } from "./cv.model";
 
-interface IProject{
-    name: string;
-    description : string;
-    url: string;
-    technologies : string[];
-    images: string[];
+export interface IProject {
+  name: string;
+  description: string;
+  url: string;
+  technologies: string[];
+  images: string[];
 }
 
 export interface IPortfolio extends Document {
-    userId : number;
-    userName:string;
-    title : string;
-    about : string;
-    skills : string[];
-    projects: IProject[];
-    createdAt : Date;
-    updatedAt : Date;
+  userId: number;
+  userName: string;
+  title: string;
+  tagline: string;
+  about: string;
+  languages: Languages[];
+  experience: Experience[];
+  education:Education[];
+  certifications:Certification[];
+  skills: string[];
+  projects: IProject[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const portfolioSchema: Schema = new Schema<IPortfolio>(
   {
     userId: {
       type: Number,
-      unique:true,
+      unique: true,
       required: true,
     },
-    userName:{
-      type:String,
-      required:true,
-      unique:true,
+    userName: {
+      type: String,
+      required: true,
+      unique: true,
       lowercase: true
     },
     title: {
       type: String,
       required: true,
+    },
+    tagline: {
+      type: String,
+      default: ""
     },
     about: {
       type: String,
@@ -42,9 +52,95 @@ const portfolioSchema: Schema = new Schema<IPortfolio>(
     },
     skills: {
       type: [String],
-      required:true,
+      required: true,
       default: [],
     },
+    languages: [
+      {
+        language: {
+          type: String,
+          required: true
+        },
+        proficiency: {
+          type: String,
+          enum: ["normal", "good", "very-good", "excelent"],
+          required: true
+        },
+      },
+    ],
+    experience: [
+      {
+        jobTitle: {
+          type: String,
+          required: true
+        },
+        company: {
+          type: String,
+          required: true
+        },
+        location: {
+          type: String,
+          required: true
+        },
+        startDate: {
+          type: Date,
+          required: true
+        },
+        endDate: {
+          type: Date,
+          required: true
+        },
+        description: {
+          type: String,
+          required: true
+        },
+      },
+    ],
+    education: [
+      {
+        collage: {
+          type: String,
+          required: true
+        },
+        course: {
+          type: String,
+          required: true
+        },
+        fieldOfStudy: {
+          type: String,
+          required: true
+        },
+        startDate: {
+          type: Date,
+          required: true
+        },
+        endDate: {
+          type: Date,
+          required: true
+        },
+        grade: {
+          type: String,
+          required: true
+        },
+        location: {
+          type: String,
+          required: true
+        },
+      },
+    ],
+    certifications: [
+            {
+                name: {
+                    type: String,
+                },
+                institute: {
+                    type: String,
+                },
+                issueDate: {
+                    type: Date,
+                },
+            },
+        ],
     projects: [
       {
         name: {
@@ -58,16 +154,16 @@ const portfolioSchema: Schema = new Schema<IPortfolio>(
         url: {
           type: String,
           required: false,
-          default:""
+          default: ""
         },
         technologies: {
           type: [String],
-          required:true,
+          required: true,
           default: [],
         },
         images: {
           type: [String],
-          required:true,
+          required: true,
           default: [],
         },
       },
@@ -78,5 +174,5 @@ const portfolioSchema: Schema = new Schema<IPortfolio>(
   }
 );
 
-const PortfolioModel = mongoose.model<IPortfolio>('Portfolio',portfolioSchema)
+const PortfolioModel = mongoose.model<IPortfolio>('Portfolio', portfolioSchema)
 export default PortfolioModel;

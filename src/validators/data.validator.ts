@@ -19,27 +19,7 @@ export const userValidationSchema = z.object({
     gender: z.enum(['male', 'female', 'other'])
 })
 
-
-// -------------------------------------------------------------------------PORTFOLIO VALIDATORS
-export const projectValidationSchema = z.object({
-    name: z.string().min(1, "Project name is required"),
-    description: z.string().min(1, "Project description is required"),
-    url: z.string().url().optional(),
-    technologies: z.array(z.string()).default([]),
-    images: z.array(z.string()).default([]),
-})
-
-export const portfolioValidationSchema = z.object({
-    userId: z.number().min(1, "User id is required"),
-    userName: z.string().min(1, "User name is required"),
-    title: z.string().min(1, "Title is required"),
-    about: z.string().min(1, "About is required"),
-    skills: z.array(z.string()).default([]),
-    projects: z.array(projectValidationSchema).default([]),
-})
-
-
-// ----------------------------------------------------------------------CV VALIDATORS
+// ---------------------------------------------------------------------COMMON IN CV and PORTFOLIO
 const experienceSchema = z.object({
   jobTitle: z.string().min(1, "jobTitle is required"),
   company: z.string().min(1, "company name is required"),
@@ -77,16 +57,45 @@ const awardSchema = z.object({
   description: z.string().min(1, "description is require"),
 });
 
+export const projectValidationSchema = z.object({
+    name: z.string().min(1, "Project name is required"),
+    description: z.string().min(1, "Project description is required"),
+    url: z.string().url().optional(),
+    technologies: z.array(z.string()).default([]),
+    images: z.array(z.string()).default([]),
+})
+
+// ----------------------------------------------------------------------CV VALIDATORS
+
 export const cvValidationSchema = z.object({
   userId: z.number().min(1, "userId is must required"), 
   userName: z.string().min(1, "User name is required"),
   summary: z.string().min(1, "summary is required"),
-
+  achievements: z.string().optional(),
   experience: z.array(experienceSchema).optional().default([]),
   education: z.array(educationSchema).optional().default([]),
   skills: z.array(z.string()).optional().default([]),
+  projects: z.array(projectValidationSchema).default([]),
   certifications: z.array(certificationSchema).optional().default([]),
   languages: z.array(languageSchema).optional().default([]),
   interests: z.array(z.string()).optional().default([]),
   awards: z.array(awardSchema).optional().default([]),
 });
+
+
+
+// -------------------------------------------------------------------------PORTFOLIO VALIDATORS
+
+export const portfolioValidationSchema = z.object({
+    userId: z.number().min(1, "User id is required"),
+    userName: z.string().min(1, "User name is required"),
+    title: z.string().min(1, "Title is required"),
+    tagline: z.string().optional(),
+    about: z.string().min(1, "About is required"),
+    languages: z.array(languageSchema).optional().default([]),
+    experience: z.array(experienceSchema).optional().default([]),
+    education: z.array(educationSchema).optional().default([]),
+    certifications: z.array(certificationSchema).optional().default([]),
+    skills: z.array(z.string()).default([]),
+    projects: z.array(projectValidationSchema).default([]),
+})
