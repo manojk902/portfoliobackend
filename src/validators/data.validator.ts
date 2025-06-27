@@ -99,3 +99,12 @@ export const portfolioValidationSchema = z.object({
     skills: z.array(z.string()).default([]),
     projects: z.array(projectValidationSchema).default([]),
 })
+
+
+// --------------------------------------------------------------------------MESSAGE VALIDATORS
+export const messageValidationSchema = z.object({
+    senderName: z.string().min(1, "Please enter your full name"),
+    senderEmail : z.string().min(1, "Please enter your email "),
+    message : z.string().min(1, "Write you message"),
+    portfolioOwnerEmail: z.string().min(1, "Portfolio's owner email")
+})
