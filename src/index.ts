@@ -14,6 +14,7 @@ import allDetaildRoute from './route/allDetails.route'
 import searchUsersRoute from './route/searchUser.route'
 import allUsersDetailsRoute from './route/allUsersDetails.route'
 import messageRoute from './route/message.route'
+import path from 'path'
 
 
 dotenv.config(); //load env variables
@@ -43,7 +44,11 @@ app.use('/api/v1/portfolio/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 app.use('/',DefaultRoute)
 
 // -------------------------------------------------------------------------------------PROFILE PHOTO PATH
-app.use('/uploads', express.static('uploads'))
+app.use("/uploads", express.static("/uploads"));
+app.use("/uploads/projectImages", express.static("/uploads/projectImages"));
+
+// -------------------------------------------------------------------------------------PROJECTS PHOTO PATH
+// app.use('/uploads/projectImages',)
 
 // --------------------------------------------------------------------------------------USER ROUTE
 app.use('/api/v1/portfolio',userRoute)

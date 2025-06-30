@@ -20,7 +20,7 @@ export const registerUser = async (req: Request, res: Response) => {
         const imageFile = req.file;
 
         if(imageFile){
-            userData.profilePhoto = imageFile.filename;
+            userData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
         }
 
         // ✅ Check for required fields

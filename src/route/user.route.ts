@@ -21,7 +21,7 @@ const router = Router();
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required:
@@ -32,6 +32,7 @@ const router = Router();
  *               - email
  *               - phoneNo
  *               - city
+ *               - pinCode
  *               - state
  *               - country
  *               - dob
@@ -49,12 +50,23 @@ const router = Router();
  *                 type: string
  *               phoneNo:
  *                 type: number
+ *               profilePhoto:
+ *                 type: string
+ *                 format: binary
+ *               designation:
+ *                 type: string
  *               city:
  *                 type: string
+ *               pinCode:
+ *                 type: number
  *               state:
  *                 type: string
  *               country:
  *                 type: string
+ *               socialLinks:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *               dob:
  *                 type: string
  *                 format: date
@@ -67,6 +79,7 @@ const router = Router();
  *       400:
  *         description: Validation error or user exists
  */
+
 router.post("/register", upload.single("profilePhoto") ,(req: Request, res: Response) => {
     registerUser(req, res)
 })
@@ -81,13 +94,15 @@ router.post("/register", upload.single("profilePhoto") ,(req: Request, res: Resp
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required:
  *               - userId
  *             properties:
  *               userId:
+ *                 type: number
+ *               userName:
  *                 type: string
  *               firstName:
  *                 type: string
@@ -97,12 +112,36 @@ router.post("/register", upload.single("profilePhoto") ,(req: Request, res: Resp
  *                 type: string
  *               phoneNo:
  *                 type: number
+ *               profilePhoto:
+ *                 type: string
+ *                 format: binary
+ *               designation:
+ *                 type: string
+ *               city:
+ *                 type: string
+ *               pinCode:
+ *                 type: number
+ *               state:
+ *                 type: string
+ *               country:
+ *                 type: string
+ *               socialLinks:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               dob:
+ *                 type: string
+ *                 format: date
+ *               gender:
+ *                 type: string
+ *                 enum: [male, female, other]
  *     responses:
  *       200:
  *         description: User updated successfully
  *       404:
  *         description: User not found
  */
+
 router.put("/update-user", upload.single("profilePhoto"), (req: Request, res: Response) => {
     updateUser(req, res)
 })

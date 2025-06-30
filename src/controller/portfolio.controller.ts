@@ -5,55 +5,98 @@ import { createPortfolio, updatePortfolioByUserId, findPortfolioByUserName } fro
 // ----------------------------------------------------------------------------------CREATE PORTFOLIO
 export const portfolioController = async (req: Request, res: Response) => {
     try {
-        const parsed = portfolioValidationSchema.safeParse(req.body);
+        const { userName, projects } = req.body;
+
+        // Parse project JSON if it's sent as a string
+        const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
+
+        const parsed = portfolioValidationSchema.safeParse({
+            ...req.body,
+            projects: parsedProjects,
+        });
+
         if (!parsed.success) {
             return res.status(403).json({
                 status: "validation_error",
-                message: "invalid portfolio inputes",
-                errors: parsed.error.format()
-            })
+                message: "Invalid portfolio inputs",
+                errors: parsed.error.format(),
+            });
         }
 
-        // check for userId
-        const { userName } = req.body;
         if (!userName) {
-            return res.status(400).json({ status: "required", message: "User name is required" })
+            return res.status(400).json({ status: "required", message: "User name is required" });
         }
 
-        // check portfolio exist
         const portfolioExist = await findPortfolioByUserName(userName);
         if (portfolioExist) {
-            return res.status(201).json({ status: "exist", message: "Portfolio already exist" })
+            return res.status(201).json({ status: "exist", message: "Portfolio already exists" });
         }
 
-        // create new portfolio
-        const portfolio = await createPortfolio(req.body)
-        return res.status(200).json({ status: "success", message: "Portfolio created successfully!", portfolio })
+        // Handle uploaded images
+        const files = req.files as Express.Multer.File[];
+        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/${file.filename}`) || [];
 
+        // Add images to first project (or customize per index/project logic)
+        if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
+            parsedProjects[0].images = imageFilenames;
+        }
+
+        const portfolio = await createPortfolio({
+            ...req.body,
+            projects: parsedProjects,
+        });
+
+        return res.status(200).json({
+            status: "success",
+            message: "Portfolio created successfully!",
+            portfolio,
+        });
     } catch (error) {
-        return res.status(500).json({ status: "error", message: "Server error", error })
+        return res.status(500).json({ status: "error", message: "Server error", error });
     }
-}
+};
+
 
 // -----------------------------------------------------------------------------------------UPDATE PORTFOLIO
 export const updatePortfolio = async (req: Request, res: Response) => {
     try {
-        const { userId } = req.body;
-        const updateData = req.body;
-
+        const { userId, projects } = req.body;
         if (!userId) {
-            return res.status(400).json({ status: "required", message: "UserId is required in body" })
+            return res.status(400).json({ status: "required", message: "UserId is required in body" });
         }
 
-        const updatedPortfolio = await updatePortfolioByUserId(userId, updateData);
-        if (!updatedPortfolio) {
-            return res.status(404).json({ status: "not-found", message: "Portfolio not found" })
+        const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
+
+        const files = req.files as Express.Multer.File[];
+        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/${file.filename}`) || [];
+
+        // Optional: Add images to specific project
+        if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
+            parsedProjects[0].images = [
+                ...(parsedProjects[0].images || []),
+                ...imageFilenames,
+            ];
         }
-        return res.status(200).json({ status: "success", message: "Portfolio updated successfully", updatedPortfolio })
+
+        const updatedPortfolio = await updatePortfolioByUserId(userId, {
+            ...req.body,
+            projects: parsedProjects,
+        });
+
+        if (!updatedPortfolio) {
+            return res.status(404).json({ status: "not-found", message: "Portfolio not found" });
+        }
+
+        return res.status(200).json({
+            status: "success",
+            message: "Portfolio updated successfully",
+            updatedPortfolio,
+        });
     } catch (error) {
-        return res.status(500).json({ status: "error", message: "Server error", error })
+        return res.status(500).json({ status: "error", message: "Server error", error });
     }
-}
+};
+
 
 // ----------------------------------------------------------------------------------------PORTFOLIO DETAILS BY ID
 export const fetchPortfolioById = async (req: Request, res: Response) => {

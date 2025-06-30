@@ -30,6 +30,7 @@ const router = Router();
  *               - education
  *               - skills
  *               - languages
+ *               - achievements
  *             properties:
  *               userId:
  *                 type: number
@@ -107,6 +108,10 @@ const router = Router();
  *                 type: array
  *                 items:
  *                   type: string
+ *               achievements:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *               awards:
  *                 type: array
  *                 items:
@@ -121,12 +126,32 @@ const router = Router();
  *                       format: date
  *                     description:
  *                       type: string
+ *               projects:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                     description:
+ *                       type: string
+ *                     url:
+ *                       type: string
+ *                     technologies:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                     images:
+ *                       type: array
+ *                       items:
+ *                         type: string
  *     responses:
  *       200:
  *         description: CV created successfully
  *       400:
  *         description: Validation failed or already exists
  */
+
 router.post("/create-cv", (req: Request, res: Response) => {
     cvController(req, res)
 });
@@ -150,27 +175,77 @@ router.post("/create-cv", (req: Request, res: Response) => {
  *                 type: number
  *               summary:
  *                 type: string
- *               skills:
- *                 type: array
- *                 items:
- *                   type: string
  *               experience:
  *                 type: array
  *                 items:
  *                   type: object
+ *                   properties:
+ *                     jobTitle:
+ *                       type: string
+ *                     company:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     description:
+ *                       type: string
  *               education:
  *                 type: array
  *                 items:
  *                   type: object
+ *                   properties:
+ *                     collage:
+ *                       type: string
+ *                     course:
+ *                       type: string
+ *                     fieldOfStudy:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     grade:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *               skills:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *               certifications:
  *                 type: array
  *                 items:
  *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                     institute:
+ *                       type: string
+ *                     issueDate:
+ *                       type: string
+ *                       format: date
  *               languages:
  *                 type: array
  *                 items:
  *                   type: object
+ *                   properties:
+ *                     language:
+ *                       type: string
+ *                     proficiency:
+ *                       type: string
+ *                       enum: [normal, good, very-good, excelent]
  *               interests:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               achievements:
  *                 type: array
  *                 items:
  *                   type: string
@@ -178,12 +253,42 @@ router.post("/create-cv", (req: Request, res: Response) => {
  *                 type: array
  *                 items:
  *                   type: object
+ *                   properties:
+ *                     title:
+ *                       type: string
+ *                     issuer:
+ *                       type: string
+ *                     date:
+ *                       type: string
+ *                       format: date
+ *                     description:
+ *                       type: string
+ *               projects:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                     description:
+ *                       type: string
+ *                     url:
+ *                       type: string
+ *                     technologies:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                     images:
+ *                       type: array
+ *                       items:
+ *                         type: string
  *     responses:
  *       200:
  *         description: CV updated successfully
  *       404:
  *         description: CV not found
  */
+
 router.put("/update-cv", (req: Request, res: Response) => {
     updateCv(req, res)
 });

@@ -1,5 +1,6 @@
 import { Request, Response, Router } from "express";
 import { portfolioController, updatePortfolio, fetchPortfolioById } from "../controller/portfolio.controller";
+import { uploadProjectImages } from "../utils/multer";
 
 const router = Router();
 
@@ -19,7 +20,7 @@ const router = Router();
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required:
@@ -36,12 +37,76 @@ const router = Router();
  *                 type: string
  *               title:
  *                 type: string
+ *               tagline:
+ *                 type: string
  *               about:
  *                 type: string
  *               skills:
  *                 type: array
  *                 items:
  *                   type: string
+ *               languages:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     language:
+ *                       type: string
+ *                     proficiency:
+ *                       type: string
+ *                       enum: [normal, good, very-good, excelent]
+ *               experience:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     jobTitle:
+ *                       type: string
+ *                     company:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     description:
+ *                       type: string
+ *               education:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     collage:
+ *                       type: string
+ *                     course:
+ *                       type: string
+ *                     fieldOfStudy:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     grade:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *               certifications:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                     institute:
+ *                       type: string
+ *                     issueDate:
+ *                       type: string
+ *                       format: date
  *               projects:
  *                 type: array
  *                 items:
@@ -50,7 +115,6 @@ const router = Router();
  *                     - name
  *                     - description
  *                     - technologies
- *                     - images
  *                   properties:
  *                     name:
  *                       type: string
@@ -72,7 +136,8 @@ const router = Router();
  *       400:
  *         description: Missing required fields or already exists
  */
-router.post("/create-portfolio", (req: Request, res: Response) => {
+
+router.post("/create-portfolio",uploadProjectImages.array("images",10) ,(req: Request, res: Response) => {
     portfolioController(req, res)
 });
 
@@ -85,7 +150,7 @@ router.post("/create-portfolio", (req: Request, res: Response) => {
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required:
@@ -95,12 +160,76 @@ router.post("/create-portfolio", (req: Request, res: Response) => {
  *                 type: number
  *               title:
  *                 type: string
+ *               tagline:
+ *                 type: string
  *               about:
  *                 type: string
  *               skills:
  *                 type: array
  *                 items:
  *                   type: string
+ *               languages:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     language:
+ *                       type: string
+ *                     proficiency:
+ *                       type: string
+ *                       enum: [normal, good, very-good, excelent]
+ *               experience:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     jobTitle:
+ *                       type: string
+ *                     company:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     description:
+ *                       type: string
+ *               education:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     collage:
+ *                       type: string
+ *                     course:
+ *                       type: string
+ *                     fieldOfStudy:
+ *                       type: string
+ *                     startDate:
+ *                       type: string
+ *                       format: date
+ *                     endDate:
+ *                       type: string
+ *                       format: date
+ *                     grade:
+ *                       type: string
+ *                     location:
+ *                       type: string
+ *               certifications:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                     institute:
+ *                       type: string
+ *                     issueDate:
+ *                       type: string
+ *                       format: date
  *               projects:
  *                 type: array
  *                 items:
@@ -126,7 +255,8 @@ router.post("/create-portfolio", (req: Request, res: Response) => {
  *       404:
  *         description: Portfolio not found
  */
-router.put("/update-portfolio", (req: Request, res: Response) => {
+
+router.put("/update-portfolio",uploadProjectImages.array("images",10) , (req: Request, res: Response) => {
     updatePortfolio(req, res)
 });
 
