@@ -6,7 +6,7 @@ export interface IUser extends Document{
     firstName:string,
     lastName:string,
     email:string,
-    phoneNo:number,
+    phoneNo:string | number, // Phone number can be stored as string or number
     profilePhoto:string,
     designation:string,
     city:string,
@@ -52,9 +52,10 @@ const UserSchema: Schema = new Schema<IUser>(
       trim: true,
     },
     phoneNo: {
-      type: Number,
+      type: String, // Phone number can be stored as string or number
       required: true,
       unique: true,
+      match: [/^[6-9]\d{9}$/, "Invalid phone number, must be 10 digits starting with 6, 7, 8, or 9"],
     },
     profilePhoto: {
       type: String,

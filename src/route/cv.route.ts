@@ -278,7 +278,7 @@ router.post("/create-cv", (req: Request, res: Response) => {
  *                       type: array
  *                       items:
  *                         type: string
- *                     images:
+ *                     projectImages:
  *                       type: array
  *                       items:
  *                         type: string

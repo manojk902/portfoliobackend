@@ -12,6 +12,7 @@ export const portfolioController = async (req: Request, res: Response) => {
 
         const parsed = portfolioValidationSchema.safeParse({
             ...req.body,
+            userId: Number(req.body.userId),
             projects: parsedProjects,
         });
 
@@ -32,13 +33,13 @@ export const portfolioController = async (req: Request, res: Response) => {
             return res.status(201).json({ status: "exist", message: "Portfolio already exists" });
         }
 
-        // Handle uploaded images
+        // Handle uploaded projectImages
         const files = req.files as Express.Multer.File[];
-        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/${file.filename}`) || [];
+        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/projectImages/${file.filename}`) || [];
 
-        // Add images to first project (or customize per index/project logic)
+        // Add projectImages to first project (or customize per index/project logic)
         if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
-            parsedProjects[0].images = imageFilenames;
+            parsedProjects[0].projectImages = imageFilenames;
         }
 
         const portfolio = await createPortfolio({
@@ -67,19 +68,21 @@ export const updatePortfolio = async (req: Request, res: Response) => {
 
         const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
 
+        // Handle uploaded projectImages
         const files = req.files as Express.Multer.File[];
-        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/${file.filename}`) || [];
+        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/projectImages/${file.filename}`) || [];
 
-        // Optional: Add images to specific project
+        // Optional: Add projectImages to specific project
         if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
-            parsedProjects[0].images = [
-                ...(parsedProjects[0].images || []),
+            parsedProjects[0].projectImages = [
+                ...(parsedProjects[0].projectImages || []),
                 ...imageFilenames,
             ];
         }
 
         const updatedPortfolio = await updatePortfolioByUserId(userId, {
             ...req.body,
+            userId: Number(req.body.userId),
             projects: parsedProjects,
         });
 

@@ -2,21 +2,21 @@ import { z } from 'zod'
 
 //--------------------------------------------------------------------------USER VALIDATORS
 export const userValidationSchema = z.object({
-    userId: z.number().min(1, "User id is required"),
-    userName:z.string().min(1, "User name is required"),
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
-    email: z.string().email().min(1, "Email is required"),
-    phoneNo: z.number().min(1, "Phone number is required"),
-    profilePhoto: z.string().optional().default(''),
-    designation: z.string().optional().default(''),
-    city: z.string().min(1, "City is required"),
-    pinCode : z.number().min(1, "Pin code is required"),
-    state: z.string().min(1, "State is required"),
-    country: z.string().min(1, "Country is required"),
-    socialLinks: z.array(z.string()).optional().default([]),
-    dob: z.coerce.date(),
-    gender: z.enum(['male', 'female', 'other'])
+  userId: z.coerce.number().min(1, "User id is required"),
+  userName: z.string().min(1, "User name is required"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email().min(1, "Email is required"),
+  phoneNo: z.coerce.string().regex(/^[6-9]\d{9}$/, "Invalid phone number, must be 10 digits starting with 6, 7, 8, or 9"),
+  profilePhoto: z.string().optional().default(''),
+  designation: z.string().optional().default(''),
+  city: z.string().min(1, "City is required"),
+  pinCode: z.coerce.number().min(1, "Pin code is required"),
+  state: z.string().min(1, "State is required"),
+  country: z.string().min(1, "Country is required"),
+  socialLinks: z.array(z.string()).optional().default([]),
+  dob: z.coerce.date(),
+  gender: z.enum(['male', 'female', 'other'])
 })
 
 // ---------------------------------------------------------------------COMMON IN CV and PORTFOLIO
@@ -58,17 +58,17 @@ const awardSchema = z.object({
 });
 
 export const projectValidationSchema = z.object({
-    name: z.string().min(1, "Project name is required"),
-    description: z.string().min(1, "Project description is required"),
-    url: z.string().url().optional(),
-    technologies: z.array(z.string()).default([]),
-    images: z.array(z.string()).default([]),
+  name: z.string().min(1, "Project name is required"),
+  description: z.string().min(1, "Project description is required"),
+  url: z.string().url().optional(),
+  technologies: z.array(z.string()).default([]),
+  projectImages: z.array(z.string()).default([]),
 })
 
 // ----------------------------------------------------------------------CV VALIDATORS
 
 export const cvValidationSchema = z.object({
-  userId: z.number().min(1, "userId is must required"), 
+  userId: z.coerce.number().min(1, "userId is must required"),
   userName: z.string().min(1, "User name is required"),
   summary: z.string().min(1, "summary is required"),
   achievements: z.string().optional(),
@@ -87,24 +87,24 @@ export const cvValidationSchema = z.object({
 // -------------------------------------------------------------------------PORTFOLIO VALIDATORS
 
 export const portfolioValidationSchema = z.object({
-    userId: z.number().min(1, "User id is required"),
-    userName: z.string().min(1, "User name is required"),
-    title: z.string().min(1, "Title is required"),
-    tagline: z.string().optional(),
-    about: z.string().min(1, "About is required"),
-    languages: z.array(languageSchema).optional().default([]),
-    experience: z.array(experienceSchema).optional().default([]),
-    education: z.array(educationSchema).optional().default([]),
-    certifications: z.array(certificationSchema).optional().default([]),
-    skills: z.array(z.string()).default([]),
-    projects: z.array(projectValidationSchema).default([]),
+  userId: z.coerce.number().min(1, "User id is required"),
+  userName: z.string().min(1, "User name is required"),
+  title: z.string().min(1, "Title is required"),
+  tagline: z.string().optional(),
+  about: z.string().min(1, "About is required"),
+  languages: z.array(languageSchema).optional().default([]),
+  experience: z.array(experienceSchema).optional().default([]),
+  education: z.array(educationSchema).optional().default([]),
+  certifications: z.array(certificationSchema).optional().default([]),
+  skills: z.array(z.string()).default([]),
+  projects: z.array(projectValidationSchema).default([]),
 })
 
 
 // --------------------------------------------------------------------------MESSAGE VALIDATORS
 export const messageValidationSchema = z.object({
-    senderName: z.string().min(1, "Please enter your full name"),
-    senderEmail : z.string().min(1, "Please enter your email "),
-    message : z.string().min(1, "Write you message"),
-    portfolioOwnerEmail: z.string().min(1, "Portfolio's owner email")
+  senderName: z.string().min(1, "Please enter your full name"),
+  senderEmail: z.string().min(1, "Please enter your email "),
+  message: z.string().min(1, "Write you message"),
+  portfolioOwnerEmail: z.string().min(1, "Portfolio's owner email")
 })

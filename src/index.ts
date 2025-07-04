@@ -44,8 +44,7 @@ app.use('/api/v1/portfolio/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 app.use('/',DefaultRoute)
 
 // -------------------------------------------------------------------------------------PROFILE PHOTO PATH
-app.use("/uploads", express.static("/uploads"));
-app.use("/uploads/projectImages", express.static("/uploads/projectImages"));
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 // -------------------------------------------------------------------------------------PROJECTS PHOTO PATH
 // app.use('/uploads/projectImages',)

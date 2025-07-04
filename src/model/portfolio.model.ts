@@ -6,7 +6,7 @@ export interface IProject {
   description: string;
   url: string;
   technologies: string[];
-  images: string[];
+  projectImages: string[];
 }
 
 export interface IPortfolio extends Document {
@@ -161,7 +161,7 @@ const portfolioSchema: Schema = new Schema<IPortfolio>(
           required: true,
           default: [],
         },
-        images: {
+        projectImages: {
           type: [String],
           required: true,
           default: [],
