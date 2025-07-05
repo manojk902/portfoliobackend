@@ -210,7 +210,7 @@ const cvSchema: Schema<ICV> = new Schema(
                 },
                 projectImages: {
                     type: [String],
-                    required: true,
+                    required: false,
                     default: [],
                 },
             },

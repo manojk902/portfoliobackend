@@ -141,7 +141,7 @@ const router = Router();
  *                       type: array
  *                       items:
  *                         type: string
- *                     images:
+ *                     projectImages:
  *                       type: array
  *                       items:
  *                         type: string

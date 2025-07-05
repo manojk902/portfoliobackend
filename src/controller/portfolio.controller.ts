@@ -5,15 +5,25 @@ import { createPortfolio, updatePortfolioByUserId, findPortfolioByUserName } fro
 // ----------------------------------------------------------------------------------CREATE PORTFOLIO
 export const portfolioController = async (req: Request, res: Response) => {
     try {
-        const { userName, projects } = req.body;
+        const { userName, projects,education,languages,experience ,certifications,skills } = req.body;
 
         // Parse project JSON if it's sent as a string
         const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
+        const parsedEducation = typeof education === "string" ? JSON.parse(education) : education;
+        const parsedLanguages = typeof languages === "string" ? JSON.parse(languages) : languages;
+        const parsedExperience = typeof experience === "string" ? JSON.parse(experience) : experience;
+        const parsedCertification = typeof certifications === "string" ? JSON.parse(certifications) : certifications;
+        const parsedSkills= typeof skills === "string" ? JSON.parse(skills) : skills;
 
         const parsed = portfolioValidationSchema.safeParse({
             ...req.body,
             userId: Number(req.body.userId),
             projects: parsedProjects,
+            education: parsedEducation,
+            languages: parsedLanguages,
+            experience: parsedExperience,
+            certifications: parsedCertification,
+            skills: parsedSkills
         });
 
         if (!parsed.success) {
@@ -61,12 +71,19 @@ export const portfolioController = async (req: Request, res: Response) => {
 // -----------------------------------------------------------------------------------------UPDATE PORTFOLIO
 export const updatePortfolio = async (req: Request, res: Response) => {
     try {
-        const { userId, projects } = req.body;
+        const { userId, projects, education, languages,experience,certifications ,skills} = req.body;
         if (!userId) {
             return res.status(400).json({ status: "required", message: "UserId is required in body" });
         }
 
         const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
+        const parsedEducation = typeof education === "string" ? JSON.parse(education) : education;
+        const parsedLanguages = typeof languages === "string" ? JSON.parse(languages) : languages;
+        const parsedExperience = typeof experience === "string" ? JSON.parse(experience) : experience;
+        const parsedCertification = typeof certifications === "string" ? JSON.parse(certifications) : certifications;
+        const parsedSkills= typeof skills === "string" ? JSON.parse(skills) : skills;
+
+
 
         // Handle uploaded projectImages
         const files = req.files as Express.Multer.File[];
@@ -84,6 +101,11 @@ export const updatePortfolio = async (req: Request, res: Response) => {
             ...req.body,
             userId: Number(req.body.userId),
             projects: parsedProjects,
+            education: parsedEducation,
+            languages: parsedLanguages,
+            experience: parsedExperience,
+            certifications: parsedCertification,
+            skills: parsedSkills
         });
 
         if (!updatedPortfolio) {
