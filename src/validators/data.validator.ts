@@ -60,7 +60,7 @@ const awardSchema = z.object({
 export const projectValidationSchema = z.object({
   name: z.string().min(1, "Project name is required"),
   description: z.string().min(1, "Project description is required"),
-  url: z.string().url().optional(),
+  url: z.string().optional(),
   technologies: z.array(z.string()).default([]),
   projectImages: z.array(z.string()).default([]),
 })
@@ -71,7 +71,7 @@ export const cvValidationSchema = z.object({
   userId: z.coerce.number().min(1, "userId is must required"),
   userName: z.string().min(1, "User name is required"),
   summary: z.string().min(1, "summary is required"),
-  achievements: z.string().optional(),
+  achievements: z.array(z.string()).optional(),
   experience: z.array(experienceSchema).optional().default([]),
   education: z.array(educationSchema).optional().default([]),
   skills: z.array(z.string()).optional().default([]),

@@ -68,7 +68,7 @@ app.use('/api/v1/portfolio', searchUsersRoute)
 app.use('/api/v1/portfolio', allUsersDetailsRoute)
 
 // --------------------------------------------------------------------------------------MESSAGE ROUTE
-app.use('/api/vi/portfolio',messageRoute)
+app.use('/api/v1/portfolio',messageRoute)
 // ---------------------------------------------------------------------------------------LISTEN SERVER
 server.listen(PORT,()=>{
     console.log("Portfolio Backend Run On : ", BASE_URL_SERVER)
