@@ -42,32 +42,32 @@ export interface Award {
 
 export interface CvInfo {
   firstName: string;
-  lastName: string;
-  email: string;
-  phoneNo: string | number;
-  profilePhoto: string;
-  designation: string;
-  city: string;
-  pinCode: number;
-  state: string;
-  country: string;
-  socialLinks: string[];
-  dob: Date;
-  gender: string;
-  summary: string;
-  isDefault: boolean;
-  cvInfoId: string;
-  experience: Experience[];
-  education: Education[];
-  skills: string[];
-  certifications: Certification[];
-  languages: Languages[];
-  achievements: string[];
-  interests: string[];
-  projects: IProject[];
-  awards: Award[];
-  createdAt: Date;
-  updatedAt: Date;
+  lastName?: string;
+  email?: string;
+  phoneNo?: string | number;
+  profilePhoto?: string;
+  designation?: string;
+  city?: string;
+  pinCode?: number;
+  state?: string;
+  country?: string;
+  socialLinks?: string[];
+  dob?: Date;
+  gender?: string;
+  summary?: string;
+  isDefault?: boolean;
+  cvInfoId?: string;
+  experience?: Experience[];
+  education?: Education[];
+  skills?: string[];
+  certifications?: Certification[];
+  languages?: Languages[];
+  achievements?: string[];
+  interests?: string[];
+  projects?: IProject[];
+  awards?: Award[];
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface ICV extends Document {
@@ -80,7 +80,7 @@ export interface ICV extends Document {
 // --- Sub-schema for CvInfo ---
 const cvInfoSchema = new Schema<CvInfo>(
   {
-    firstName: { type: String,  },
+    firstName: { type: String  },
     lastName: { type: String, default:"" },
     email: { type: String, default:"" },
     phoneNo: { type: Schema.Types.Mixed, default:"" }, // string | number

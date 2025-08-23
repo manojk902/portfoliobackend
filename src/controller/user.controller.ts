@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { createUser, findUserByUserName, updateUserByUserId } from '../service/user.service'
 import { userValidationSchema } from '../validators/data.validator';
+import { createCv } from '../service/cv.service';
 
 
 // --------------------------------------------------------------------------------------CREATE USER
@@ -19,7 +20,7 @@ export const registerUser = async (req: Request, res: Response) => {
         const userData = req.body
         const imageFile = req.file;
 
-        if(imageFile){
+        if (imageFile) {
             userData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
         }
 
@@ -36,6 +37,23 @@ export const registerUser = async (req: Request, res: Response) => {
 
         // ✅ Create new user
         const user = await createUser(userData);
+        await createCv({
+            userId: user.userId,
+            userName: user.userName,
+            cvTemplateId: "defaultCv",
+            cvInfo: [{
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phoneNo: user.phoneNo,
+                city: user.city,
+                pinCode: user.pinCode,
+                state: user.state,
+                country: user.country,
+                dob: user.dob,
+                gender: user.gender
+            }]
+        })
         return res.status(201).json({ status: "success", message: "User created successfully!", user });
 
     } catch (error) {
@@ -49,7 +67,7 @@ export const updateUser = async (req: Request, res: Response) => {
         const { userId } = req.body;
         const updateData = req.body;
         const imageFile = req.file;
-        if(imageFile){
+        if (imageFile) {
             updateData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
         }
 
@@ -80,7 +98,7 @@ export const fetchUserByUserId = async (req: Request, res: Response) => {
         const fetchedUsed = await findUserByUserName(userName);
         if (fetchedUsed) {
             return res.status(200).json({ status: "success", message: "User found successfully!", fetchedUsed })
-        }else{
+        } else {
             return res.status(402).json({ status: "error", message: "User not found!", fetchedUsed })
         }
 
