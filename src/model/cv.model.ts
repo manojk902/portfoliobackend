@@ -1,182 +1,359 @@
 import mongoose, { Document, Schema } from "mongoose";
-import { IProject } from "./portfolio.model";
 import { v4 as uuidv4 } from "uuid";
 
 // --- Interfaces ---
+export interface Address {
+  city: string,
+  pinCode: number,
+  state: string,
+  country: string
+}
+
+export type SocialLinks = string[]
+// --------------------------------------------------------------------------------SECTIONS
+export type Summary = string;
+export interface SummarySection {
+  name: string,
+  data: Summary
+}
+
+export interface Skills {
+  skill: string;
+  rating: number;
+}
+export interface SkillsSection {
+  name: string,
+  data: Skills[]
+}
+
+export type Achievements = string[];
+export interface AchievementsSection {
+  name: string,
+  data: Achievements
+}
+
+export type Interests = string[];
+export interface InterestsSection {
+  name: string,
+  data: Interests
+}
+
+export interface Project {
+  name: string;
+  description: string;
+  url: string;
+  technologies: string[];
+  projectImages: string[];
+}
+export interface ProjectSection {
+  name: string,
+  data: Project[]
+}
+
 export interface Experience {
   jobTitle: string;
   company: string;
   location: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: Date | string;
+  endDate: Date | string;
   description: string;
+}
+export interface ExperienceSection {
+  name: string,
+  data: Experience[]
 }
 
 export interface Education {
-  collage: string;
+  college: string;
   course: string;
   fieldOfStudy: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: Date | string;
+  endDate: Date | string;
   grade: string;
   location: string;
+}
+export interface EducationSection {
+  name: string,
+  data: Education[]
 }
 
 export interface Certification {
   name: string;
   institute: string;
-  issueDate: Date;
+  issueDate: Date | string;
+}
+export interface CertificationSection {
+  name: string,
+  data: Certification[]
 }
 
 export interface Languages {
   language: string;
-  proficiency: "normal" | "good" | "very-good" | "excelent";
+  proficiency: "normal" | "good" | "very-good" | "excellent";
+}
+export interface LanguagesSection {
+  name: string,
+  data: Languages[]
 }
 
 export interface Award {
   title: string;
   issuer: string;
-  date: Date;
+  date: Date | string;
   description: string;
 }
+export interface AwardSection {
+  name: string,
+  data: Award[]
+}
+
+export type Section = SummarySection | SkillsSection | AchievementsSection | InterestsSection | ProjectSection | ExperienceSection | EducationSection | CertificationSection | LanguagesSection | AwardSection
 
 export interface CvInfo {
+  isDefault?: boolean;
+  cvInfoId?: string;
   firstName: string;
   lastName?: string;
   email?: string;
   phoneNo?: string | number;
+  dob?: Date | string;
+  gender?: string;
   profilePhoto?: string;
   designation?: string;
-  city?: string;
-  pinCode?: number;
-  state?: string;
-  country?: string;
-  socialLinks?: string[];
-  dob?: Date;
-  gender?: string;
-  summary?: string;
-  isDefault?: boolean;
-  cvInfoId?: string;
-  experience?: Experience[];
-  education?: Education[];
-  skills?: string[];
-  certifications?: Certification[];
-  languages?: Languages[];
-  achievements?: string[];
-  interests?: string[];
-  projects?: IProject[];
-  awards?: Award[];
-  createdAt?: Date;
-  updatedAt?: Date;
+  socialLinks?: SocialLinks;
+  address?: Address;
+
+  sections?: Section[];
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
-export interface ICV extends Document {
+export type ICV = Document & {
   userId: number;
   userName: string;
   cvTemplateId: string;
   cvInfo: CvInfo[];
 }
 
-// --- Sub-schema for CvInfo ---
-const cvInfoSchema = new Schema<CvInfo>(
+// -----------------------------------------------------------------------------SUB SCHEMAS
+const AddressSchema = new Schema({
+  city: String,
+  pinCode: Number,
+  state: String,
+  country: String,
+});
+
+const SummarySectionSchema = new Schema(
   {
-    firstName: { type: String  },
-    lastName: { type: String, default:"" },
-    email: { type: String, default:"" },
-    phoneNo: { type: Schema.Types.Mixed, default:"" }, // string | number
-    profilePhoto: { type: String , default:""},
-    designation: { type: String, default:"" },
-    city: { type: String, default:"" },
-    pinCode: { type: Number, default: null },
-    state: { type: String , default:""},
-    country: { type: String , default:""},
-    socialLinks: { type: [String], default: [] },
-    dob: { type: Date, default:null },
-    gender: { type: String, default:"" },
-    summary: { type: String, default:"" },
-    isDefault:{type:Boolean, default:false},
-    cvInfoId:{type:String, default:uuidv4()},
-
-    experience: [
-      {
-        jobTitle: { type: String, default:""  },
-        company: { type: String, default:""  },
-        location: { type: String, default:""  },
-        startDate: { type: Date, default:""  },
-        endDate: { type: Date, default:""  },
-        description: { type: String, default:""  },
-      },
-    ],
-
-    education: [
-      {
-        collage: { type: String, default:""  },
-        course: { type: String, default:""  },
-        fieldOfStudy: { type: String, default:""  },
-        startDate: { type: Date, default:""  },
-        endDate: { type: Date, default:""  },
-        grade: { type: String, default:""  },
-        location: { type: String, default:""  },
-      },
-    ],
-
-    skills: { type: [String], default: [] },
-
-    certifications: [
-      {
-        name: { type: String , default:""},
-        institute: { type: String , default:""},
-        issueDate: { type: Date, default:"" },
-      },
-    ],
-
-    languages: [
-      {
-        language: { type: String, default:""  },
-        proficiency: {
-          type: String,
-          enum: ["normal", "good", "very-good", "excelent"],
-          default:"normal"
-        },
-      },
-    ],
-
-    interests: { type: [String], default: [] },
-    achievements: { type: [String], default: [] },
-
-    awards: [
-      {
-        title: { type: String, default:"" },
-        issuer: { type: String , default:""},
-        date: { type: Date , default:""},
-        description: { type: String , default:""},
-      },
-    ],
-
-    projects: [
-      {
-        name: { type: String, default:""  },
-        description: { type: String, default:""  },
-        url: { type: String, default: "" },
-        technologies: { type: [String], default: [] },
-        projectImages: { type: [String], default: [] },
-      },
-    ],
+    name: { type: String },
+    data: { type: String },
   },
-  { timestamps: true } // createdAt & updatedAt per CV
+  { _id: false }
 );
 
-// --- Main Schema ---
-const cvSchema: Schema<ICV> = new Schema(
+const SkillSchema = new Schema(
   {
-    userId: { type: Number, unique: true, required:true  },
-    userName: { type: String, required:true, unique: true, lowercase: true },
-    cvTemplateId: { type: String, required:true },
-
-    cvInfo: [cvInfoSchema], // array of CVs
+    skill: { type: String },
+    rating: {
+      type: Number,
+      enum: [1,2,3,4,5],
+      default: 1,
+    },
   },
-  { timestamps: true } // createdAt & updatedAt per user doc
+  { _id: false }
+);
+const SkillsSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [SkillSchema] },
+  },
+  { _id: false }
 );
 
-const CVModel = mongoose.model<ICV>("CV", cvSchema);
+const AchievementsSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [String] },
+  },
+  { _id: false }
+);
+
+const InterestsSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [String] },
+  },
+  { _id: false }
+);
+
+const ProjectSchema = new Schema(
+  {
+    name: { type: String },
+    description: { type: String },
+    url: { type: String },
+    technologies: { type: [String], default: [] },
+    projectImages: { type: [String], default: [] },
+  },
+  { _id: false }
+);
+const ProjectSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [ProjectSchema] },
+  },
+  { _id: false }
+);
+
+const ExperienceSchema = new Schema(
+  {
+    jobTitle: { type: String },
+    company: { type: String },
+    location: { type: String },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    description: { type: String },
+  },
+  { _id: false }
+);
+const ExperienceSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [ExperienceSchema] },
+  },
+  { _id: false }
+);
+
+const EducationSchema = new Schema(
+  {
+    college: { type: String },
+    course: { type: String },
+    fieldOfStudy: { type: String },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    grade: { type: String },
+    location: { type: String },
+  },
+  { _id: false }
+);
+const EducationSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [EducationSchema] },
+  },
+  { _id: false }
+);
+
+
+const CertificationSchema = new Schema(
+  {
+    name: { type: String },
+    institute: { type: String },
+    issueDate: { type: Date },
+  },
+  { _id: false }
+);
+const CertificationSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [CertificationSchema] },
+  },
+  { _id: false }
+);
+
+const LanguagesSchema = new Schema(
+  {
+    language: { type: String },
+    proficiency: {
+      type: String,
+      enum: ["normal", "good", "very-good", "excellent"],
+      default: "normal",
+    },
+  },
+  { _id: false }
+);
+const LanguagesSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [LanguagesSchema] },
+  },
+  { _id: false }
+);
+
+const AwardSchema = new Schema(
+  {
+    title: { type: String },
+    issuer: { type: String },
+    date: { type: Date },
+    description: { type: String },
+  },
+  { _id: false } // prevent auto _id for each award entry
+);
+
+const AwardSectionSchema = new Schema(
+  {
+    name: { type: String },
+    data: { type: [AwardSchema] },
+  },
+  { _id: false }
+);
+
+
+const SectionSchema = new Schema(
+  {
+    // this "type" key helps us know which section it is
+    type: {
+      type: String,
+      enum: [
+        "Summary",
+        "Skill",
+        "Achievement",
+        "Interest",
+        "Project",
+        "Experience",
+        "Education",
+        "Certification",
+        "Language",
+        "Award"
+      ]
+    },
+    name: { type: String, required: true },
+    data: { type: Schema.Types.Mixed }
+  },
+  { _id: false }
+);
+
+// CvInfo schema
+const CvInfoSchema = new Schema(
+  {
+    isDefault: { type: Boolean, default: false },
+    cvInfoId: { type: String, default:uuidv4() },
+    firstName: { type: String, required: true },
+    lastName: { type: String },
+    email: { type: String },
+    phoneNo: { type: Schema.Types.Mixed }, // string or number
+    dob: { type: Date },
+    gender: { type: String },
+    profilePhoto: { type: String },
+    designation: { type: String },
+    socialLinks: { type: [String] },
+    address: { type: AddressSchema },
+    sections: { type: [SectionSchema] },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: true }
+);
+
+// --------------------------------------------------------------------------MAIN SCHEMA
+const ICVSchema = new Schema<ICV>(
+  {
+    userId: { type: Number, required: true },
+    userName: { type: String, required: true },
+    cvTemplateId: { type: String, required: true, default:"defaultCv" },
+    cvInfo: { type: [CvInfoSchema], required: true },
+  },
+  { timestamps: true }
+);
+
+const CVModel = mongoose.model<ICV>("CV", ICVSchema);
 export default CVModel;

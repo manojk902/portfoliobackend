@@ -19,93 +19,149 @@ export const userValidationSchema = z.object({
   gender: z.enum(['male', 'female', 'other'])
 })
 
-const experienceSchema = z.object({
-  jobTitle: z.string().optional(),
-  company: z.string().optional(),
-  location: z.string().optional(),
-  startDate: z.coerce.date().optional(),
-  endDate: z.coerce.date().optional(),
-  description: z.string().optional(),
+// ---------------- Address ----------------
+export const addressSchema = z.object({
+  city: z.string(),
+  pinCode: z.number(),
+  state: z.string(),
+  country: z.string(),
 });
 
-const educationSchema = z.object({
-  collage: z.string().optional(),
-  course: z.string().optional(),
-  fieldOfStudy: z.string().optional(),
-  startDate: z.coerce.date().optional(),
-  endDate: z.coerce.date().optional(),
-  grade: z.string().optional(),
-  location: z.string().optional(),
+// ----------------------------------------------------------------------CV VALIDATION
+export const summarySectionSchema = z.object({
+  name: z.literal("Summary"),
+  data: z.string(),
 });
 
-const certificationSchema = z.object({
-  name: z.string().optional(),
-  institute: z.string().optional(),
-  issueDate: z.coerce.date().optional(),
+export const skillsSchema = z.object({
+  skill: z.string(),
+  rating: z.number().min(1).max(5)
+});
+export const skillsSectionSchema = z.object({
+  name: z.literal("Skill"),
+  data: z.array(skillsSchema),
 });
 
-const languageSchema = z.object({
-  language: z.string().optional(),
-  proficiency: z.enum(["normal", "good", "very-good", "excelent"]).optional(),
+export const achievementsSectionSchema = z.object({
+  name: z.literal("Achievement"),
+  data: z.array(z.string()),
 });
 
-const awardSchema = z.object({
-  title: z.string().optional(),
-  issuer: z.string().optional(),
-  date: z.coerce.date().optional(),
-  description: z.string().optional(),
+export const interestsSectionSchema = z.object({
+  name: z.literal("Interest"),
+  data: z.array(z.string()),
 });
 
-export const projectValidationSchema = z.object({
-  name: z.string().optional(),
-  description: z.string().optional(),
-  url: z.string().optional(),
-  technologies: z.array(z.string()).default([]).optional(),
-  projectImages: z.array(z.string()).default([]).optional(),
+export const projectSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  url: z.string(),
+  technologies: z.array(z.string()).default([]),
+  projectImages: z.array(z.string()).default([]),
+});
+export const projectSectionSchema = z.object({
+  name: z.literal("Project"),
+  data: z.array(projectSchema),
 });
 
-// ---------------------------------------------------------------------- CVInfo VALIDATION
+export const experienceSchema = z.object({
+  jobTitle: z.string(),
+  company: z.string(),
+  location: z.string(),
+  startDate: z.union([z.date(), z.string()]),
+  endDate: z.union([z.date(), z.string()]),
+  description: z.string(),
+});
+export const experienceSectionSchema = z.object({
+  name: z.literal("Experience"),
+  data: z.array(experienceSchema),
+});
 
+export const educationSchema = z.object({
+  college: z.string(),
+  course: z.string(),
+  fieldOfStudy: z.string(),
+  startDate: z.union([z.date(), z.string()]),
+  endDate: z.union([z.date(), z.string()]),
+  grade: z.string(),
+  location: z.string(),
+});
+export const educationSectionSchema = z.object({
+  name: z.literal("Education"),
+  data: z.array(educationSchema),
+});
+
+export const certificationSchema = z.object({
+  name: z.string(),
+  institute: z.string(),
+  issueDate: z.union([z.date(), z.string()]),
+});
+export const certificationSectionSchema = z.object({
+  name: z.literal("Certification"),
+  data: z.array(certificationSchema),
+});
+
+export const languagesSchema = z.object({
+  language: z.string(),
+  proficiency: z.enum(["normal", "good", "very-good", "excellent"]).default("normal"),
+});
+export const languagesSectionSchema = z.object({
+  name: z.literal("Language"),
+  data: z.array(languagesSchema),
+});
+
+export const awardSchema = z.object({
+  title: z.string(),
+  issuer: z.string(),
+  date: z.union([z.date(), z.string()]),
+  description: z.string(),
+});
+export const awardSectionSchema = z.object({
+  name: z.literal("Award"),
+  data: z.array(awardSchema),
+});
+
+// ---------------- Section Union ----------------
+export const sectionSchema = z.discriminatedUnion("name", [
+  summarySectionSchema,
+  skillsSectionSchema,
+  achievementsSectionSchema,
+  interestsSectionSchema,
+  projectSectionSchema,
+  experienceSectionSchema,
+  educationSectionSchema,
+  certificationSectionSchema,
+  languagesSectionSchema,
+  awardSectionSchema,
+]);
+
+
+// ----------------------------------------------------------------------------CV INFO
 export const cvInfoSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  cvInfoId: z.string().optional(),
   isDefault: z.boolean().optional(),
+  cvInfoId: z.string().optional(),
+  firstName: z.string(),
   lastName: z.string().optional(),
-  email: z.string().email("Invalid email").optional(),
-  phoneNo: z
-    .coerce
-    .string()
-    .regex(/^[6-9]\d{9}$/, "Invalid phone number, must be 10 digits starting with 6-9").optional(),
+  email: z.string().email().optional(),
+  phoneNo: z.union([z.string(), z.number()]).optional(),
+  dob: z.union([z.date(), z.string()]).optional(),
+  gender: z.string().optional(),
   profilePhoto: z.string().optional(),
   designation: z.string().optional(),
-  city: z.string().optional(),
-  pinCode: z.coerce.number().optional(),
-  state: z.string().optional(),
-  country: z.string().optional(),
-  socialLinks: z.array(z.string()).optional().default([]).optional(),
-  dob: z.coerce.date().optional(),
-  gender: z.enum(["male", "female", "other"]).optional(),
-  summary: z.string().optional(),
-  experience: z.array(experienceSchema).optional().default([]).optional(),
-  education: z.array(educationSchema).optional().default([]).optional(),
-  skills: z.array(z.string()).optional().default([]).optional(),
-  projects: z.array(projectValidationSchema).default([]).optional(),
-  certifications: z.array(certificationSchema).optional().default([]).optional(),
-  languages: z.array(languageSchema).optional().default([]).optional(),
-  achievements: z.array(z.string()).optional().default([]).optional(),
-  interests: z.array(z.string()).optional().default([]).optional(),
-  awards: z.array(awardSchema).optional().default([]).optional(),
+  socialLinks: z.array(z.string()).optional(),
+  address: addressSchema.optional(),
+  sections: z.array(sectionSchema).optional(),
+  createdAt: z.union([z.date(), z.string()]).optional(),
+  updatedAt: z.union([z.date(), z.string()]).optional(),
 });
 
-// ---------------------------------------------------------------------- PARENT CV VALIDATION
-
+// ------------------------------------------------------------------------MAIN ICVSCHEMA
 export const cvValidationSchema = z.object({
-  userId: z.coerce.number().min(1, "userId is required"),
-  userName: z.string().min(1, "User name is required"),
-  cvTemplateId: z.string().min(1, "cvTemplateId is required"),
-  cvInfo: z.array(cvInfoSchema).optional(),
+  userId: z.number(),
+  userName: z.string(),
+  cvTemplateId: z.string().default("defaultCv"),
+  cvInfo: z.array(cvInfoSchema),
 });
-
 
 // -------------------------------------------------------------------------PORTFOLIO VALIDATORS
 
@@ -115,12 +171,12 @@ export const portfolioValidationSchema = z.object({
   title: z.string().min(1, "Title is required"),
   tagline: z.string().optional(),
   about: z.string().min(1, "About is required"),
-  languages: z.array(languageSchema).optional().default([]),
+  languages: z.array(languagesSchema).optional().default([]),
   experience: z.array(experienceSchema).optional().default([]),
   education: z.array(educationSchema).optional().default([]),
   certifications: z.array(certificationSchema).optional().default([]),
   skills: z.array(z.string()).default([]),
-  projects: z.array(projectValidationSchema).default([]),
+  projects: z.array(projectSchema).default([]),
 })
 
 

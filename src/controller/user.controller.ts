@@ -46,12 +46,8 @@ export const registerUser = async (req: Request, res: Response) => {
                 lastName: user.lastName,
                 email: user.email,
                 phoneNo: user.phoneNo,
-                city: user.city,
-                pinCode: user.pinCode,
-                state: user.state,
-                country: user.country,
                 dob: user.dob,
-                gender: user.gender
+                gender: user.gender,
             }]
         })
         return res.status(201).json({ status: "success", message: "User created successfully!", user });
