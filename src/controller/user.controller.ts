@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import { createUser, findUserByUserName, updateUserByUserId } from '../service/user.service'
 import { userValidationSchema } from '../validators/data.validator';
 import { createCv } from '../service/cv.service';
+import { v4 as uuidv4 } from "uuid";
 
 
 // --------------------------------------------------------------------------------------CREATE USER
@@ -37,11 +38,17 @@ export const registerUser = async (req: Request, res: Response) => {
 
         // ✅ Create new user
         const user = await createUser(userData);
+        const cvInfoId = uuidv4();
+
         await createCv({
             userId: user.userId,
             userName: user.userName,
-            cvTemplateId: "defaultCv",
+            templateInfo: {
+                templateName:"defaultCv",
+                cvInfoId:cvInfoId
+            },
             cvInfo: [{
+                cvInfoId:cvInfoId,
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,

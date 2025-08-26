@@ -121,6 +121,11 @@ export const awardSectionSchema = z.object({
   data: z.array(awardSchema),
 });
 
+export const templateInfo = z.object({
+  templateName : z.string().default("defaultCv"),
+  cvInfoId:z.string().optional()
+})
+
 // ---------------- Section Union ----------------
 export const sectionSchema = z.discriminatedUnion("name", [
   summarySectionSchema,
@@ -159,7 +164,7 @@ export const cvInfoSchema = z.object({
 export const cvValidationSchema = z.object({
   userId: z.number(),
   userName: z.string(),
-  cvTemplateId: z.string().default("defaultCv"),
+  templateInfo: templateInfo.optional(),
   cvInfo: z.array(cvInfoSchema),
 });
 

@@ -128,10 +128,14 @@ export interface CvInfo {
   updatedAt?: Date | string;
 }
 
+export interface TemplateInfo {
+  templateName: String;
+  cvInfoId: String;
+}
 export type ICV = Document & {
   userId: number;
   userName: string;
-  cvTemplateId: string;
+  templateInfo: TemplateInfo;
   cvInfo: CvInfo[];
 }
 
@@ -156,7 +160,7 @@ const SkillSchema = new Schema(
     skill: { type: String },
     rating: {
       type: Number,
-      enum: [1,2,3,4,5],
+      enum: [1, 2, 3, 4, 5],
       default: 1,
     },
   },
@@ -326,7 +330,7 @@ const SectionSchema = new Schema(
 const CvInfoSchema = new Schema(
   {
     isDefault: { type: Boolean, default: false },
-    cvInfoId: { type: String, default:uuidv4() },
+    cvInfoId: { type: String, default: uuidv4() },
     firstName: { type: String, required: true },
     lastName: { type: String },
     email: { type: String },
@@ -344,12 +348,19 @@ const CvInfoSchema = new Schema(
   { timestamps: true }
 );
 
+const templateInfoSchema = new Schema({
+  templateName: { type: String, required: true },
+  cvInfoId: { type: String, required: true }
+},
+  { _id: false }
+)
+
 // --------------------------------------------------------------------------MAIN SCHEMA
 const ICVSchema = new Schema<ICV>(
   {
     userId: { type: Number, required: true },
     userName: { type: String, required: true },
-    cvTemplateId: { type: String, required: true, default:"defaultCv" },
+    templateInfo: templateInfoSchema,
     cvInfo: { type: [CvInfoSchema], required: true },
   },
   { timestamps: true }
