@@ -191,3 +191,9 @@ export const messageValidationSchema = z.object({
   message: z.string().min(1, "Write you message"),
   portfolioOwnerEmail: z.string().min(1, "Portfolio's owner email")
 })
+
+// -------------------------------------------------------------------------CV INFO PAYLOAD
+export const cvInfoIdValidationSchema = z.object({
+  userId: z.coerce.number().min(1, "User id is required"),
+  cvInfoId: z.string().min(1, "cvInfoId is required")
+})

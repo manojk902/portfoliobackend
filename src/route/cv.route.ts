@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet } from "../controller/cv.controller";
+import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId } from "../controller/cv.controller";
 
 const router = Router();
 
@@ -438,10 +438,201 @@ router.get("/cv-details/:userName", (req: Request, res: Response) => {
     fetchCvById(req, res)
 });
 
-
-
+/**
+ * @swagger
+ * /defaultCv/{userName}:
+ *   get:
+ *     summary: Fetch default CV Info for a user
+ *     description: >
+ *       Returns the default CV info object along with its template name and cvInfoId 
+ *       for the given user, based on the value stored in `templateInfo.cvInfoId`.
+ *     tags:
+ *       - CV
+ *     parameters:
+ *       - in: path
+ *         name: userName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Unique username of the user whose default CVInfo should be fetched.
+ *     responses:
+ *       200:
+ *         description: Successfully fetched default CV info.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: CvInfo found successfully
+ *                 fetchedCvInfo:
+ *                   type: object
+ *                   properties:
+ *                     templateName:
+ *                       type: string
+ *                       example: "ModernTemplate"
+ *                     cvInfoId:
+ *                       type: string
+ *                       example: "uuid-12345"
+ *                     defaultCvInfo:
+ *                       type: object
+ *                       properties:
+ *                         cvInfoId:
+ *                           type: string
+ *                           example: "uuid-12345"
+ *                         firstName:
+ *                           type: string
+ *                           example: "Mukesh"
+ *                         lastName:
+ *                           type: string
+ *                           example: "Kumar"
+ *                         email:
+ *                           type: string
+ *                           example: "mukesh@example.com"
+ *       402:
+ *         description: Default CV info not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: CvInfo not found
+ *       403:
+ *         description: userName param missing.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: required
+ *                 message:
+ *                   type: string
+ *                   example: userName required in param
+ *       400:
+ *         description: Server error occurred.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: SERVER ERROR
+ */
 router.get("/defaultCv/:userName",(req:Request, res:Response)=>{
     fetchDefaultCvInfoSet(req, res)
+})
+
+
+/**
+ * @swagger
+ * /updateDefaultCvId:
+ *   put:
+ *     summary: Update default CV Info ID for a user
+ *     description: >
+ *       Sets the `templateInfo.cvInfoId` field for a given user, making that CVInfo
+ *       the default in their profile.
+ *     tags:
+ *       - CV
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *               - cvInfoId
+ *             properties:
+ *               userId:
+ *                 type: integer
+ *                 example: 101
+ *               cvInfoId:
+ *                 type: string
+ *                 example: "uuid-12345"
+ *     responses:
+ *       200:
+ *         description: Successfully updated default CV Info ID.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: Default cvInfo updated successfully
+ *                 updatedCvInfoId:
+ *                   type: object
+ *                   description: Updated CV document from MongoDB
+ *                   properties:
+ *                     userId:
+ *                       type: integer
+ *                       example: 101
+ *                     templateInfo:
+ *                       type: object
+ *                       properties:
+ *                         cvInfoId:
+ *                           type: string
+ *                           example: "uuid-12345"
+ *       403:
+ *         description: Validation error (invalid/missing inputs).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: validation_error
+ *                 message:
+ *                   type: string
+ *                   example: invalid cvInfoValidation inputes
+ *       404:
+ *         description: User or CVInfo not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: User or cvInfoId not found
+ *       500:
+ *         description: Server error occurred.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: SERVER ERROR
+ */
+router.put("/updateDefaultCvId",(req:Request, res:Response)=>{
+    updateDefaultCvInfoId(req, res)
 })
 
 export default router;

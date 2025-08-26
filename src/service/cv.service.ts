@@ -57,3 +57,18 @@ export const findDefaultCvInfoSet = async (userName: string)=>{
     const defaultCvInfo = fullCv?.cvInfo?.find((info:any)=>info.cvInfoId === cvInfoId);
     return {templateName:templateName ,cvInfoId:cvInfoId ,defaultCvInfo};
 }
+
+// --------------------------------------------------------------------------UPDATE CV INFO ID FOR DEFAULT TEMPLTATE
+export const updateDefaultCvInfoIdService = async (userId:number, cvInfoId:string)=>{
+    const updatedCvInfoId = await CVModel.findOneAndUpdate({
+      userId,
+      "cvInfo.cvInfoId":cvInfoId
+    },{
+      $set: {"templateInfo.cvInfoId":cvInfoId}
+    },{
+      new:true,
+      projection: { userId: 1, "templateInfo.cvInfoId": 1, _id: 0 }
+    }
+  )
+  return updatedCvInfoId;
+}
