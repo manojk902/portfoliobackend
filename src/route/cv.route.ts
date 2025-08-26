@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { cvController, updateCv, fetchCvById } from "../controller/cv.controller";
+import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet } from "../controller/cv.controller";
 
 const router = Router();
 
@@ -437,5 +437,11 @@ router.put("/update-cv", (req: Request, res: Response) => {
 router.get("/cv-details/:userName", (req: Request, res: Response) => {
     fetchCvById(req, res)
 });
+
+
+
+router.get("/defaultCv/:userName",(req:Request, res:Response)=>{
+    fetchDefaultCvInfoSet(req, res)
+})
 
 export default router;

@@ -110,7 +110,6 @@ export interface AwardSection {
 export type Section = SummarySection | SkillsSection | AchievementsSection | InterestsSection | ProjectSection | ExperienceSection | EducationSection | CertificationSection | LanguagesSection | AwardSection
 
 export interface CvInfo {
-  isDefault?: boolean;
   cvInfoId?: string;
   firstName: string;
   lastName?: string;
@@ -329,7 +328,6 @@ const SectionSchema = new Schema(
 // CvInfo schema
 const CvInfoSchema = new Schema(
   {
-    isDefault: { type: Boolean, default: false },
     cvInfoId: { type: String, default: uuidv4() },
     firstName: { type: String, required: true },
     lastName: { type: String },

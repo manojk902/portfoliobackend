@@ -143,7 +143,6 @@ export const sectionSchema = z.discriminatedUnion("name", [
 
 // ----------------------------------------------------------------------------CV INFO
 export const cvInfoSchema = z.object({
-  isDefault: z.boolean().optional(),
   cvInfoId: z.string().optional(),
   firstName: z.string(),
   lastName: z.string().optional(),

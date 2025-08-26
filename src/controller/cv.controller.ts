@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { cvValidationSchema } from '../validators/data.validator'
-import { createCv, findCvByUserName, updateCvByUserId, updateCvInfo } from '../service/cv.service'
+import { createCv, findCvByUserName, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo } from '../service/cv.service'
 
 // ------------------------------------------------------------------------------CREATE CV
 export const cvController = async (req: Request, res: Response) => {
@@ -79,3 +79,23 @@ export const fetchCvById = async (req: Request, res: Response) => {
 
     }
 }
+
+// -----------------------------------------------------------------------FETCH CV INFO SET BY USERNAME & CVINFOID
+export const fetchDefaultCvInfoSet = async (req:Request, res:Response)=>{
+    try {
+        const {userName} = req.params;
+        if(!userName){
+            return res.status(403).json({status:"required", message:"userName required in param"})
+        }
+
+        const fetchedCvInfo = await findDefaultCvInfoSet(userName);
+        if(fetchedCvInfo){
+            return res.status(200).json({status:"success", message:"CvInfo found successfully", fetchedCvInfo})
+        }else{
+            return res.status(402).json({status:"error", message:"CvInfo not found"})
+        }
+    } catch (error) {
+        return res.status(400).json({ status: "error", message: "SERVER ERROR", error })
+    }
+}
+
