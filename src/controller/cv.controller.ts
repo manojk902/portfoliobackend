@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
-import { cvValidationSchema } from '../validators/data.validator'
-import { createCv, findCvByUserName, updateCvByUserId } from '../service/cv.service'
+import { cvInfoIdValidationSchema, cvValidationSchema } from '../validators/data.validator'
+import { createCv, findCvByUserName, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo, updateDefaultCvInfoIdService } from '../service/cv.service'
 
 // ------------------------------------------------------------------------------CREATE CV
 export const cvController = async (req: Request, res: Response) => {
@@ -13,7 +13,7 @@ export const cvController = async (req: Request, res: Response) => {
                 errors: parsed.error.format()
             })
         }
-        const { userName } = req.body;
+        const { userName, ...cvInfo } = req.body;
 
         // check for userId
         if (!userName) {
@@ -23,14 +23,20 @@ export const cvController = async (req: Request, res: Response) => {
         // check for cv exist
         const cvExist = await findCvByUserName(userName);
         if (cvExist) {
-            return res.status(201).json({ status: "exist", message: "cv is already exist" })
+            const updatedCv = await updateCvInfo(userName, cvInfo);
+
+            return res.status(200).json({
+                status: "updated",
+                message: "cv info appended successfully!",
+                cv: updatedCv
+            });
         }
 
         // create new cv
         const cv = await createCv(req.body)
         return res.status(200).json({ status: "success", message: "cv is created successfully!", cv })
     } catch (error) {
-        return res.status(500).json({status:"error", message:"Server error", error})
+        return res.status(500).json({ status: "error", message: "Server error", error })
     }
 }
 
@@ -51,7 +57,7 @@ export const updateCv = async (req: Request, res: Response) => {
         }
         return res.status(200).json({ status: "success", message: "CV updated successfully", updatedCv })
     } catch (error) {
-        return res.status(500).json({status:"error", message:"Server error", error})
+        return res.status(500).json({ status: "error", message: "Server error", error })
     }
 }
 
@@ -71,5 +77,58 @@ export const fetchCvById = async (req: Request, res: Response) => {
     } catch (error) {
         return res.status(400).json({ status: "error", message: "SERVER ERROR", error })
 
+    }
+}
+
+// -----------------------------------------------------------------------FETCH CV INFO SET BY USERNAME & CVINFOID
+export const fetchDefaultCvInfoSet = async (req: Request, res: Response) => {
+    try {
+        const { userName } = req.params;
+        if (!userName) {
+            return res.status(403).json({ status: "required", message: "userName required in param" })
+        }
+
+        const fetchedCvInfo = await findDefaultCvInfoSet(userName);
+        if (fetchedCvInfo) {
+            return res.status(200).json({ status: "success", message: "CvInfo found successfully", fetchedCvInfo })
+        } else {
+            return res.status(402).json({ status: "error", message: "CvInfo not found" })
+        }
+    } catch (error) {
+        return res.status(400).json({ status: "error", message: "SERVER ERROR", error })
+    }
+}
+
+// -------------------------------------------------------------------------SET CV INFO ID FOR DEFAULT CV
+export const updateDefaultCvInfoId = async (req: Request, res: Response) => {
+    try {
+        const parsed = cvInfoIdValidationSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(403).json({
+                status: "validation_error",
+                message: "invalid cvInfoValidation inputes",
+                errors: parsed.error.format()
+            })
+        }
+        const { userId, cvInfoId } = req.body;
+        const updatedCvInfoId = await updateDefaultCvInfoIdService(userId, cvInfoId)
+        if (!updatedCvInfoId) {
+            return res.status(404).json({
+                status: "error",
+                message: "User or cvInfoId not found",
+            });
+        }
+
+        return res.status(200).json({
+            status: "success",
+            message: "Default cvInfo updated successfully",
+            updatedCvInfoId,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            status: "error",
+            message: "SERVER ERROR",
+            error,
+        });
     }
 }
