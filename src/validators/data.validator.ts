@@ -197,3 +197,10 @@ export const cvInfoIdValidationSchema = z.object({
   userId: z.coerce.number().min(1, "User id is required"),
   cvInfoId: z.string().min(1, "cvInfoId is required")
 })
+
+// -------------------------------------------------------------------------CV INFO SET UPDATE
+export const cvInfoSetUpdateSchema = z.object({
+  userId: z.coerce.number().min(1, "User id is required"),
+  cvInfoId: z.string().min(1, "cvInfoId is required"),
+  updateCvInfoSet: cvInfoSchema.partial()
+});
