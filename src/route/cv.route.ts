@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId } from "../controller/cv.controller";
+import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId, updateCvInfoSet } from "../controller/cv.controller";
 
 const router = Router();
 
@@ -635,4 +635,119 @@ router.put("/updateDefaultCvId",(req:Request, res:Response)=>{
     updateDefaultCvInfoId(req, res)
 })
 
+
+/**
+ * @swagger
+ * /updateCvInfoSet:
+ *   put:
+ *     summary: Update a CV info set for a user
+ *     description: Updates a specific CV information set by `cvInfoId` for the given `userId`.
+ *     tags:
+ *       - CV Info
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *               - cvInfoId
+ *               - updateCvInfoSet
+ *             properties:
+ *               userId:
+ *                 type: integer
+ *                 example: 123
+ *               cvInfoId:
+ *                 type: string
+ *                 example: "e7a1b4c2-3456-7890-abcd-1234567890ef"
+ *               updateCvInfoSet:
+ *                 type: object
+ *                 description: Fields to update in the CV info set. All fields optional.
+ *                 properties:
+ *                   firstName:
+ *                     type: string
+ *                     example: "John"
+ *                   lastName:
+ *                     type: string
+ *                     example: "Doe"
+ *                   email:
+ *                     type: string
+ *                     example: "john.doe@example.com"
+ *                   phoneNo:
+ *                     oneOf:
+ *                       - type: string
+ *                       - type: number
+ *                     example: "+1234567890"
+ *                   dob:
+ *                     type: string
+ *                     format: date
+ *                     example: "1990-05-20"
+ *                   gender:
+ *                     type: string
+ *                     example: "Male"
+ *                   profilePhoto:
+ *                     type: string
+ *                     example: "https://example.com/photo.jpg"
+ *                   designation:
+ *                     type: string
+ *                     example: "Software Engineer"
+ *                   socialLinks:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *                     example: ["https://linkedin.com/in/johndoe", "https://github.com/johndoe"]
+ *                   address:
+ *                     type: object
+ *                     properties:
+ *                       street:
+ *                         type: string
+ *                         example: "123 Main St"
+ *                       city:
+ *                         type: string
+ *                         example: "New York"
+ *                       state:
+ *                         type: string
+ *                         example: "NY"
+ *                       zip:
+ *                         type: string
+ *                         example: "10001"
+ *                   sections:
+ *                     type: array
+ *                     description: CV sections like education, experience, skills, etc.
+ *                     items:
+ *                       type: object
+ *                       properties:
+ *                         name:
+ *                           type: string
+ *                           example: "Experience"
+ *                         data:
+ *                           type: string
+ *                           example: "Worked as a developer for 5 years"
+ *     responses:
+ *       200:
+ *         description: CV info set updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: cvInfo updated successfully
+ *                 updatedCvInfo:
+ *                   $ref: '#/components/schemas/CvInfo'
+ *       403:
+ *         description: Validation error
+ *       404:
+ *         description: User or cvInfo not found
+ *       500:
+ *         description: Server error
+ */
+router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
+    updateCvInfoSet(req, res)
+})
 export default router;
