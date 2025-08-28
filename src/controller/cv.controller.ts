@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
-import { cvInfoIdValidationSchema, cvValidationSchema } from '../validators/data.validator'
-import { createCv, findCvByUserName, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo, updateDefaultCvInfoIdService } from '../service/cv.service'
+import { cvInfoIdValidationSchema, cvInfoSetUpdateSchema, cvValidationSchema } from '../validators/data.validator'
+import { createCv, findCvByUserName, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo, updateCvInfoSetService, updateDefaultCvInfoIdService } from '../service/cv.service'
 
 // ------------------------------------------------------------------------------CREATE CV
 export const cvController = async (req: Request, res: Response) => {
@@ -128,6 +128,40 @@ export const updateDefaultCvInfoId = async (req: Request, res: Response) => {
         return res.status(500).json({
             status: "error",
             message: "SERVER ERROR",
+            error,
+        });
+    }
+}
+
+// -------------------------------------------------------------------------UPDATE CV INFO SET 
+export const updateCvInfoSet = async (req: Request, res: Response) => {
+    try {
+        const parsed = cvInfoSetUpdateSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(403).json({
+                status: "Validation_error",
+                message: "invalid cvInfoSet update inputs",
+                errors: parsed.error.format()
+            })
+        }
+
+        const { userId, cvInfoId, updateCvInfoSet } = req.body;
+        const updatedCvInfoSet = await updateCvInfoSetService(userId, cvInfoId, updateCvInfoSet);
+        if (!updatedCvInfoSet) {
+            return res.status(404).json({
+                status: "error",
+                message: "User or cvInfo not found",
+            });
+        }
+        return res.status(200).json({
+            status: "success",
+            message: "cvInfo updated successfully",
+            updatedCvInfo: updatedCvInfoSet,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            status: "error",
+            message: "SERVER ERROR",  
             error,
         });
     }

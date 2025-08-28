@@ -1,10 +1,10 @@
-import CVModel, { ICV } from "../model/cv.model";
+import CVModel, { CvInfo, ICV } from "../model/cv.model";
 import { v4 as uuidv4 } from "uuid";
 
 // ---------------------------------------------------------------CREATE CV SERVICE
 export const createCv = async (cvData: Partial<ICV>) => {
-    const cv = new CVModel(cvData);
-    return await cv.save();
+  const cv = new CVModel(cvData);
+  return await cv.save();
 }
 
 // ---------------------------------------------------------------UPDATE CV INFO IN EXISTING CV
@@ -34,41 +34,80 @@ export const updateCvInfo = async (userName: string, cvInfo: Partial<ICV>) => {
 
 // --------------------------------------------------------------------------FIND CV BY USER NAME
 export const findCvByUserName = async (userName: string) => {
-    return await CVModel.findOne({ userName })
+  return await CVModel.findOne({ userName })
 }
 
 // --------------------------------------------------------------------------UPDATE CV BY USER ID
 export const updateCvByUserId = async (userId: Number, updateData: Partial<any>) => {
-    return await CVModel.findOneAndUpdate({ userId }, updateData, {
-        new: true,
-        runValidators: true
-    })
+  return await CVModel.findOneAndUpdate({ userId }, updateData, {
+    new: true,
+    runValidators: true
+  })
 }
 
 // --------------------------------------------------------------------------FIND DEFAULT CV INFO SET BY USER NAME
-export const findDefaultCvInfoSet = async (userName: string)=>{
-    const fullCv = await findCvByUserName(userName);
-    const cvInfoId = fullCv?.templateInfo && 'cvInfoId' in fullCv.templateInfo ? (fullCv.templateInfo as any).cvInfoId : undefined;
-    const templateName = fullCv?.templateInfo && 'templateName' in fullCv.templateInfo ? (fullCv.templateInfo as any).templateName : undefined;
-    if(!cvInfoId){
-      return null;
-    }
+export const findDefaultCvInfoSet = async (userName: string) => {
+  const fullCv = await findCvByUserName(userName);
+  const cvInfoId = fullCv?.templateInfo && 'cvInfoId' in fullCv.templateInfo ? (fullCv.templateInfo as any).cvInfoId : undefined;
+  const templateName = fullCv?.templateInfo && 'templateName' in fullCv.templateInfo ? (fullCv.templateInfo as any).templateName : undefined;
+  if (!cvInfoId) {
+    return null;
+  }
 
-    const defaultCvInfo = fullCv?.cvInfo?.find((info:any)=>info.cvInfoId === cvInfoId);
-    return {templateName:templateName ,cvInfoId:cvInfoId ,defaultCvInfo};
+  const defaultCvInfo = fullCv?.cvInfo?.find((info: any) => info.cvInfoId === cvInfoId);
+  return { templateName: templateName, cvInfoId: cvInfoId, defaultCvInfo };
 }
 
 // --------------------------------------------------------------------------UPDATE CV INFO ID FOR DEFAULT TEMPLTATE
-export const updateDefaultCvInfoIdService = async (userId:number, cvInfoId:string)=>{
-    const updatedCvInfoId = await CVModel.findOneAndUpdate({
-      userId,
-      "cvInfo.cvInfoId":cvInfoId
-    },{
-      $set: {"templateInfo.cvInfoId":cvInfoId}
-    },{
-      new:true,
-      projection: { userId: 1, "templateInfo.cvInfoId": 1, _id: 0 }
-    }
+export const updateDefaultCvInfoIdService = async (userId: number, cvInfoId: string) => {
+  const updatedCvInfoId = await CVModel.findOneAndUpdate({
+    userId,
+    "cvInfo.cvInfoId": cvInfoId
+  }, {
+    $set: { "templateInfo.cvInfoId": cvInfoId }
+  }, {
+    new: true,
+    projection: { userId: 1, "templateInfo.cvInfoId": 1, _id: 0 }
+  }
   )
   return updatedCvInfoId;
 }
+
+// ---------------------------------------------------------------------------UPDATE CV INFO SET 
+export const updateCvInfoSetService = async (
+  userId: number,
+  cvInfoId: string,
+  updateCvInfoSet: Partial<CvInfo>
+) => {
+  const updatedDoc = await CVModel.findOneAndUpdate(
+    { userId, "cvInfo.cvInfoId": cvInfoId },
+    [
+      {
+        $set: {
+          cvInfo: {
+            $map: {
+              input: "$cvInfo",
+              as: "cv",
+              in: {
+                $cond: [
+                  { $eq: ["$$cv.cvInfoId", cvInfoId] },
+                  {
+                    $mergeObjects: [
+                      "$$cv", 
+                      updateCvInfoSet, 
+                      { updatedAt: new Date() } 
+                    ]
+                  },
+                  "$$cv" 
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    { new: true }
+  ).lean();
+
+  return updatedDoc?.cvInfo.find((cv) => cv.cvInfoId === cvInfoId) || null;
+};
