@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId, updateCvInfoSet } from "../controller/cv.controller";
+import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId, updateCvInfoSet, deleteCvInfoSet } from "../controller/cv.controller";
 
 const router = Router();
 
@@ -749,5 +749,66 @@ router.put("/updateDefaultCvId",(req:Request, res:Response)=>{
  */
 router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
     updateCvInfoSet(req, res)
+})
+
+
+/**
+ * @swagger
+ * /deleteCvInfoSet:
+ *   delete:
+ *     summary: Delete a specific cvInfoSet for a user
+ *     description: Deletes a cvInfoSet by its `cvInfoId` for a given `userId`. Returns the remaining cvInfo list.
+ *     tags:
+ *       - CV Info
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *               - cvInfoId
+ *             properties:
+ *               userId:
+ *                 type: integer
+ *                 example: 101
+ *               cvInfoId:
+ *                 type: string
+ *                 example: "cv_123456"
+ *     responses:
+ *       200:
+ *         description: cvInfoSet deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: cvInfoSet deleted successfully
+ *                 updatedCv:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       cvInfoId:
+ *                         type: string
+ *                       title:
+ *                         type: string
+ *                       description:
+ *                         type: string
+ *       403:
+ *         description: Validation error in request body
+ *       404:
+ *         description: User or CvInfoSet not found
+ *       500:
+ *         description: Server error
+ */
+router.delete("/deleteCvInfoSet",(req:Request, res:Response)=>{
+    deleteCvInfoSet(req, res)
 })
 export default router;
