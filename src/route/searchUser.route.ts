@@ -9,12 +9,11 @@ const router = Router();
  *   name: SearchUser
  *   description: Search for users by name or email
  */
-
 /**
  * @swagger
  * /search-user:
  *   get:
- *     summary: Search users by name or email
+ *     summary: Search users by multiple fields or return all users
  *     tags: [SearchUser]
  *     parameters:
  *       - in: query
@@ -22,16 +21,53 @@ const router = Router();
  *         schema:
  *           type: string
  *         required: false
- *         description: Name of the user to search
+ *         description: Search by user's first or last name (partial match)
  *       - in: query
  *         name: email
  *         schema:
  *           type: string
  *         required: false
- *         description: Email of the user to search
+ *         description: Search by user's email (partial match)
+ *       - in: query
+ *         name: userName
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: Search by username (partial match)
+ *       - in: query
+ *         name: designation
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: Search by designation (partial match)
+ *       - in: query
+ *         name: city
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: Search by city (partial match)
+ *       - in: query
+ *         name: state
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: Search by state (partial match)
+ *       - in: query
+ *         name: country
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: Search by country (partial match)
+ *       - in: query
+ *         name: gender
+ *         schema:
+ *           type: string
+ *           enum: [male, female, other]
+ *         required: false
+ *         description: Search by gender
  *     responses:
  *       200:
- *         description: Users found
+ *         description: Users found (or all users if no query provided)
  *         content:
  *           application/json:
  *             schema:
@@ -48,19 +84,6 @@ const router = Router();
  *                   items:
  *                     type: object
  *                     description: User object
- *       403:
- *         description: Missing query parameters
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 status:
- *                   type: string
- *                   example: required
- *                 message:
- *                   type: string
- *                   example: name or email is required
  *       404:
  *         description: No user found
  *         content:
