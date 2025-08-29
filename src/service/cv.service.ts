@@ -111,3 +111,15 @@ export const updateCvInfoSetService = async (
 
   return updatedDoc?.cvInfo.find((cv) => cv.cvInfoId === cvInfoId) || null;
 };
+
+
+// --------------------------------------------------------------------------DELETE CV INFO SET
+export const deleteCvInfoSetService = async (userId: number, cvInfoId: string) => {
+  const updatedDoc = await CVModel.findOneAndUpdate(
+    { userId }, 
+    { $pull: { cvInfo: { cvInfoId } } }, 
+    { new: true }
+  ).lean();
+
+  return updatedDoc?.cvInfo;
+};
