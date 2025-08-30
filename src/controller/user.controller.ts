@@ -53,6 +53,7 @@ export const registerUser = async (req: Request, res: Response) => {
                 lastName: user.lastName,
                 email: user.email,
                 phoneNo: user.phoneNo,
+                designation:user.designation,
                 dob: user.dob,
                 gender: user.gender,
             }]
