@@ -1,19 +1,19 @@
 import { Request, Response } from 'express'
 import { portfolioValidationSchema } from '../validators/data.validator'
 import { createPortfolio, updatePortfolioByUserId, findPortfolioByUserName } from '../service/portfolio.service'
+import { uploadToCloudinary } from '../utils/cloudinaryUpload';
 
 // ----------------------------------------------------------------------------------CREATE PORTFOLIO
 export const portfolioController = async (req: Request, res: Response) => {
     try {
-        const { userName, projects,education,languages,experience ,certifications,skills } = req.body;
+        const { userName, projects, education, languages, experience, certifications, skills } = req.body;
 
-        // Parse project JSON if it's sent as a string
         const parsedProjects = typeof projects === "string" ? JSON.parse(projects) : projects;
         const parsedEducation = typeof education === "string" ? JSON.parse(education) : education;
         const parsedLanguages = typeof languages === "string" ? JSON.parse(languages) : languages;
         const parsedExperience = typeof experience === "string" ? JSON.parse(experience) : experience;
         const parsedCertification = typeof certifications === "string" ? JSON.parse(certifications) : certifications;
-        const parsedSkills= typeof skills === "string" ? JSON.parse(skills) : skills;
+        const parsedSkills = typeof skills === "string" ? JSON.parse(skills) : skills;
 
         const parsed = portfolioValidationSchema.safeParse({
             ...req.body,
@@ -23,7 +23,7 @@ export const portfolioController = async (req: Request, res: Response) => {
             languages: parsedLanguages,
             experience: parsedExperience,
             certifications: parsedCertification,
-            skills: parsedSkills
+            skills: parsedSkills,
         });
 
         if (!parsed.success) {
@@ -43,13 +43,21 @@ export const portfolioController = async (req: Request, res: Response) => {
             return res.status(201).json({ status: "exist", message: "Portfolio already exists" });
         }
 
-        // Handle uploaded projectImages
         const files = req.files as Express.Multer.File[];
-        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/projectImages/${file.filename}`) || [];
+        let imageUrls: string[] = [];
 
-        // Add projectImages to first project (or customize per index/project logic)
-        if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
-            parsedProjects[0].projectImages = imageFilenames;
+        if (files && files.length > 0) {
+            const uploaded = await Promise.all(
+                files.map((file) => uploadToCloudinary(file.buffer, "project_images"))
+            );
+            imageUrls = uploaded.map((img) => img.secure_url);
+        }
+
+        if (parsedProjects?.length > 0 && imageUrls.length > 0) {
+            parsedProjects[0].projectImages = [
+                ...(parsedProjects[0].projectImages || []),
+                ...imageUrls,
+            ];
         }
 
         const portfolio = await createPortfolio({
@@ -68,10 +76,11 @@ export const portfolioController = async (req: Request, res: Response) => {
 };
 
 
+
 // -----------------------------------------------------------------------------------------UPDATE PORTFOLIO
 export const updatePortfolio = async (req: Request, res: Response) => {
     try {
-        const { userId, projects, education, languages,experience,certifications ,skills} = req.body;
+        const { userId, projects, education, languages, experience, certifications, skills } = req.body;
         if (!userId) {
             return res.status(400).json({ status: "required", message: "UserId is required in body" });
         }
@@ -81,21 +90,44 @@ export const updatePortfolio = async (req: Request, res: Response) => {
         const parsedLanguages = typeof languages === "string" ? JSON.parse(languages) : languages;
         const parsedExperience = typeof experience === "string" ? JSON.parse(experience) : experience;
         const parsedCertification = typeof certifications === "string" ? JSON.parse(certifications) : certifications;
-        const parsedSkills= typeof skills === "string" ? JSON.parse(skills) : skills;
+        const parsedSkills = typeof skills === "string" ? JSON.parse(skills) : skills;
 
+        const parsed = portfolioValidationSchema.safeParse({
+            ...req.body,
+            userId: Number(req.body.userId),
+            projects: parsedProjects,
+            education: parsedEducation,
+            languages: parsedLanguages,
+            experience: parsedExperience,
+            certifications: parsedCertification,
+            skills: parsedSkills,
+        });
 
+        if (!parsed.success) {
+            return res.status(403).json({
+                status: "validation_error",
+                message: "Invalid portfolio inputs",
+                errors: parsed.error.format(),
+            });
+        }
 
-        // Handle uploaded projectImages
         const files = req.files as Express.Multer.File[];
-        const imageFilenames = files?.map((file) => `${process.env.BASE_URL_SERVER}/uploads/projectImages/${file.filename}`) || [];
+        let imageUrls: string[] = [];
 
-        // Optional: Add projectImages to specific project
-        if (parsedProjects?.length > 0 && imageFilenames.length > 0) {
+        if (files && files.length > 0) {
+            const uploaded = await Promise.all(
+                files.map((file) => uploadToCloudinary(file.buffer, "project_images"))
+            );
+            imageUrls = uploaded.map((img) => img.secure_url);
+        }
+
+        if (parsedProjects?.length > 0 && imageUrls.length > 0) {
             parsedProjects[0].projectImages = [
                 ...(parsedProjects[0].projectImages || []),
-                ...imageFilenames,
+                ...imageUrls,
             ];
         }
+
 
         const updatedPortfolio = await updatePortfolioByUserId(userId, {
             ...req.body,

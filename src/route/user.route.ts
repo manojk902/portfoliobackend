@@ -1,6 +1,6 @@
 import { Request, Response, Router } from "express";
 import { registerUser, updateUser, fetchUserByUserId } from "../controller/user.controller";
-import { upload } from "../utils/multer";
+import {  uploadProfilePhoto } from "../utils/multer";
 
 const router = Router();
 
@@ -80,7 +80,7 @@ const router = Router();
  *         description: Validation error or user exists
  */
 
-router.post("/register", upload.single("profilePhoto") ,(req: Request, res: Response) => {
+router.post("/register", uploadProfilePhoto ,(req: Request, res: Response) => {
     registerUser(req, res)
 })
 
@@ -142,7 +142,7 @@ router.post("/register", upload.single("profilePhoto") ,(req: Request, res: Resp
  *         description: User not found
  */
 
-router.put("/update-user", upload.single("profilePhoto"), (req: Request, res: Response) => {
+router.put("/update-user", uploadProfilePhoto, (req: Request, res: Response) => {
     updateUser(req, res)
 })
 

@@ -137,7 +137,7 @@ const router = Router();
  *         description: Missing required fields or already exists
  */
 
-router.post("/create-portfolio",uploadProjectImages.array("projectImages",10) ,(req: Request, res: Response) => {
+router.post("/create-portfolio",uploadProjectImages ,(req: Request, res: Response) => {
     portfolioController(req, res)
 });
 
@@ -256,7 +256,7 @@ router.post("/create-portfolio",uploadProjectImages.array("projectImages",10) ,(
  *         description: Portfolio not found
  */
 
-router.put("/update-portfolio",uploadProjectImages.array("projectImages",10) , (req: Request, res: Response) => {
+router.put("/update-portfolio",uploadProjectImages , (req: Request, res: Response) => {
     updatePortfolio(req, res)
 });
 
