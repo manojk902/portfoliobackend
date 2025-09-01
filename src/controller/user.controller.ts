@@ -3,6 +3,7 @@ import { createUser, findUserByUserName, updateUserByUserId } from '../service/u
 import { userValidationSchema } from '../validators/data.validator';
 import { createCv } from '../service/cv.service';
 import { v4 as uuidv4 } from "uuid";
+import { uploadToCloudinary } from '../utils/cloudinaryUpload';
 
 
 // --------------------------------------------------------------------------------------CREATE USER
@@ -22,7 +23,8 @@ export const registerUser = async (req: Request, res: Response) => {
         const imageFile = req.file;
 
         if (imageFile) {
-            userData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
+            const cloudinaryResult = await uploadToCloudinary(imageFile.buffer, "profile_photos")
+            userData.profilePhoto = cloudinaryResult.secure_url;
         }
 
         // ✅ Check for required fields
@@ -56,6 +58,7 @@ export const registerUser = async (req: Request, res: Response) => {
                 designation:user.designation,
                 dob: user.dob,
                 gender: user.gender,
+                profilePhoto:user.profilePhoto
             }]
         })
         return res.status(201).json({ status: "success", message: "User created successfully!", user });
@@ -68,11 +71,21 @@ export const registerUser = async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------------------------UPDATE USER
 export const updateUser = async (req: Request, res: Response) => {
     try {
+        const parsed = userValidationSchema.safeParse(req.body)
+        if (!parsed.success) {
+            return res.status(403).json({
+                status: "validation_error",
+                message: "invalid user inputes",
+                errors: parsed.error.format()
+            })
+        }
+
         const { userId } = req.body;
         const updateData = req.body;
         const imageFile = req.file;
         if (imageFile) {
-            updateData.profilePhoto = `${process.env.BASE_URL_SERVER}/uploads/${imageFile.filename}`;
+            const cloudinaryResult = await uploadToCloudinary(imageFile.buffer, "profile_photos")
+            updateData.profilePhoto = cloudinaryResult.secure_url;
         }
 
         if (!userId) {
