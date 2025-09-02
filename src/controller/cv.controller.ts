@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { cvInfoIdValidationSchema, cvInfoSetUpdateSchema, cvValidationSchema } from '../validators/data.validator'
-import { createCv, deleteCvInfoSetService, findCvByUserName, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo, updateCvInfoSetService, updateDefaultCvInfoIdService } from '../service/cv.service'
+import { createCv, deleteCvInfoSetService, findCvByUserName, findCvByUserNameAndCvInfoId, findDefaultCvInfoSet, updateCvByUserId, updateCvInfo, updateCvInfoSetService, updateDefaultCvInfoIdService } from '../service/cv.service'
 
 // ------------------------------------------------------------------------------CREATE CV
 export const cvController = async (req: Request, res: Response) => {
@@ -201,3 +201,38 @@ export const deleteCvInfoSet = async (req: Request, res: Response) => {
         });
     }
 }
+
+// -------------------------------------------------------------------------- FETCH SINGLE CV INFO SET
+export const fetchSingleCvInfoSet = async (req: Request, res: Response) => {
+  try {
+    const { userName, cvInfoId } = req.params;
+
+    if (!userName || !cvInfoId) {
+      return res.status(400).json({
+        status: "required",
+        message: "userName and cvInfoId are required",
+      });
+    }
+
+    const singleCv = await findCvByUserNameAndCvInfoId(userName, cvInfoId);
+
+    if (!singleCv) {
+      return res.status(404).json({
+        status: "not-found",
+        message: "CV not found for this user",
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Single CV found successfully",
+      singleCv,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: "error",
+      message: "Server error",
+      error,
+    });
+  }
+};

@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId, updateCvInfoSet, deleteCvInfoSet } from "../controller/cv.controller";
+import { cvController, updateCv, fetchCvById, fetchDefaultCvInfoSet, updateDefaultCvInfoId, updateCvInfoSet, deleteCvInfoSet, fetchSingleCvInfoSet } from "../controller/cv.controller";
 
 const router = Router();
 
@@ -811,4 +811,89 @@ router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
 router.delete("/deleteCvInfoSet",(req:Request, res:Response)=>{
     deleteCvInfoSet(req, res)
 })
+
+
+/**
+ * @swagger
+ * /getSingleCv/{userName}/{cvInfoId}:
+ *   get:
+ *     summary: Get a single CV info by userName and cvInfoId
+ *     description: Returns a specific CV object from the user's `cvInfo` array.
+ *     tags:
+ *       - CV
+ *     parameters:
+ *       - in: path
+ *         name: userName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The username of the user
+ *       - in: path
+ *         name: cvInfoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The ID of the CV info object
+ *     responses:
+ *       200:
+ *         description: Single CV object found successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: Single CV found successfully
+ *                 singleCv:
+ *                   type: object
+ *                   properties:
+ *                     cvInfoId:
+ *                       type: string
+ *                       example: "cv12345"
+ *                     title:
+ *                       type: string
+ *                       example: "Frontend Developer Resume"
+ *                     description:
+ *                       type: string
+ *                       example: "Updated resume with latest projects"
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *       400:
+ *         description: Missing required parameters
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: required
+ *                 message:
+ *                   type: string
+ *                   example: userName and cvInfoId are required
+ *       404:
+ *         description: CV not found for this user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: not-found
+ *                 message:
+ *                   type: string
+ *                   example: CV not found for this user
+ *       500:
+ *         description: Server error
+ */
+router.get("/getSingleCv/:userName/:cvInfoId", (req:Request, res:Response)=>{
+        fetchSingleCvInfoSet(req, res)
+});
+
 export default router;

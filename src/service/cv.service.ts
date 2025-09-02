@@ -123,3 +123,25 @@ export const deleteCvInfoSetService = async (userId: number, cvInfoId: string) =
 
   return updatedDoc?.cvInfo;
 };
+
+// ---------------------------------------------------------------------------GET SINGLE CV USING USERNAME AND CVINFO ID
+export const findCvByUserNameAndCvInfoId = async (
+  userName: string,
+  cvInfoId: string
+) => {
+  const singleCv = await CVModel.findOne(
+    {
+      userName,
+      "cvInfo.cvInfoId": cvInfoId, 
+    },
+    {
+      cvInfo: { $elemMatch: { cvInfoId } }, 
+    }
+  ).lean();
+
+  if (!singleCv || !singleCv.cvInfo || singleCv.cvInfo.length === 0) {
+    return null;
+  }
+
+  return singleCv.cvInfo[0]; 
+};
