@@ -12,7 +12,10 @@ export const searchUsersController = async (req: Request, res: Response) => {
       state,
       country,
       gender,
+      limit
     } = req.query;
+
+    const parsedLimit = limit ? Number(limit) : 10;
 
     const searchedUser = await searchUsers({
       name: name?.toString(),
@@ -23,7 +26,7 @@ export const searchUsersController = async (req: Request, res: Response) => {
       state: state?.toString(),
       country: country?.toString(),
       gender: gender?.toString(),
-    });
+    }, parsedLimit);
 
     if (searchedUser && searchedUser.length > 0) {
       return res.status(200).json({
