@@ -10,7 +10,7 @@ export const searchUsers = async (query: {
   state?: string;
   country?: string;
   gender?: string;
-}) => {
+}, limit:number) => {
   const {
     name,
     email,
@@ -41,5 +41,5 @@ export const searchUsers = async (query: {
   if (gender) filters.gender = { $regex: gender, $options: "i" };
 
   // if no filters → return all users
-  return await UserModel.find(filters);
+  return await UserModel.find(filters).limit(limit);
 };
