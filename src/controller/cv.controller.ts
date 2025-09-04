@@ -193,10 +193,10 @@ export const deleteCvInfoSet = async (req: Request, res: Response) => {
             message: "cvInfoSet deleted successfully",
             updatedCv
         })
-    } catch (error) {
+    } catch (error:string | any) {
         return res.status(500).json({
             status: "error",
-            message: "SERVER ERROR",
+            message: error.message || "SERVER ERROR",
             error,
         });
     }
