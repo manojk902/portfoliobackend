@@ -762,8 +762,9 @@ router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
  * @swagger
  * /deleteCvInfoSet:
  *   delete:
- *     summary: Delete a specific cvInfoSet for a user
- *     description: Deletes a cvInfoSet by its `cvInfoId` for a given `userId`. Returns the remaining cvInfo list.
+ *     summary: Delete a specific cvInfo for a user
+ *     description: Deletes a cvInfo by its `cvInfoId` for a given `userId`. Returns the remaining cvInfo list. 
+ *       If the cvInfo is set as the default, it cannot be deleted until another cvInfo is marked as default.
  *     tags:
  *       - CV Info
  *     requestBody:
@@ -784,7 +785,7 @@ router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
  *                 example: "cv_123456"
  *     responses:
  *       200:
- *         description: cvInfoSet deleted successfully
+ *         description: cvInfo deleted successfully
  *         content:
  *           application/json:
  *             schema:
@@ -795,7 +796,7 @@ router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
  *                   example: success
  *                 message:
  *                   type: string
- *                   example: cvInfoSet deleted successfully
+ *                   example: cvInfo deleted successfully
  *                 updatedCv:
  *                   type: array
  *                   items:
@@ -803,17 +804,67 @@ router.put("/updateCvInfoSet",(req:Request, res:Response)=>{
  *                     properties:
  *                       cvInfoId:
  *                         type: string
+ *                         example: cv_987654
  *                       title:
  *                         type: string
+ *                         example: Frontend Developer CV
  *                       description:
  *                         type: string
+ *                         example: Focused on React.js and frontend skills
+ *       400:
+ *         description: Unable to delete default CV or invalid input
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: Unable to delete default CV. Please change the default CV first.
  *       403:
  *         description: Validation error in request body
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: validation_error
+ *                 message:
+ *                   type: string
+ *                   example: invalid cvInfo inputs
  *       404:
- *         description: User or CvInfoSet not found
+ *         description: User or cvInfo not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: not-found
+ *                 message:
+ *                   type: string
+ *                   example: User or cvInfo not found
  *       500:
  *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: Server error
  */
+
 router.delete("/deleteCvInfoSet",(req:Request, res:Response)=>{
     deleteCvInfoSet(req, res)
 })
