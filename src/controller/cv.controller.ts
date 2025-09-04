@@ -110,8 +110,8 @@ export const updateDefaultCvInfoId = async (req: Request, res: Response) => {
                 errors: parsed.error.format()
             })
         }
-        const { userId, cvInfoId } = req.body;
-        const updatedCvInfoId = await updateDefaultCvInfoIdService(userId, cvInfoId)
+        const { userId, templateName, cvInfoId } = req.body;
+        const updatedCvInfoId = await updateDefaultCvInfoIdService(userId, templateName, cvInfoId)
         if (!updatedCvInfoId) {
             return res.status(404).json({
                 status: "error",
