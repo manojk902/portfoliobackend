@@ -195,6 +195,7 @@ export const messageValidationSchema = z.object({
 // -------------------------------------------------------------------------CV INFO PAYLOAD
 export const cvInfoIdValidationSchema = z.object({
   userId: z.coerce.number().min(1, "User id is required"),
+  templateName: z.string().optional(),
   cvInfoId: z.string().min(1, "cvInfoId is required")
 })
 

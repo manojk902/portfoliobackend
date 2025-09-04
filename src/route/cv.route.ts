@@ -561,6 +561,9 @@ router.get("/defaultCv/:userName",(req:Request, res:Response)=>{
  *               userId:
  *                 type: integer
  *                 example: 101
+ *               templateName:
+ *                 type: string
+ *                 example: Cv1
  *               cvInfoId:
  *                 type: string
  *                 example: "uuid-12345"
@@ -588,6 +591,9 @@ router.get("/defaultCv/:userName",(req:Request, res:Response)=>{
  *                     templateInfo:
  *                       type: object
  *                       properties:
+ *                         templateName:
+ *                           type: string
+ *                           example: "defaultCv"
  *                         cvInfoId:
  *                           type: string
  *                           example: "uuid-12345"
