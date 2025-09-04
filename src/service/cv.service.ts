@@ -115,6 +115,13 @@ export const updateCvInfoSetService = async (
 
 // --------------------------------------------------------------------------DELETE CV INFO SET
 export const deleteCvInfoSetService = async (userId: number, cvInfoId: string) => {
+  const cvDoc = await CVModel.findOne({userId}).lean();
+  if(!cvDoc){
+    throw new Error("CV not found");
+  }
+  if(cvDoc?.templateInfo && cvDoc.templateInfo?.cvInfoId === cvInfoId){
+    throw new Error("Cannot delete the default cvInfo set. Please change the default cvInfo set first.");
+  }
   const updatedDoc = await CVModel.findOneAndUpdate(
     { userId }, 
     { $pull: { cvInfo: { cvInfoId } } }, 
