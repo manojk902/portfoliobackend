@@ -7,67 +7,31 @@ const router = Router();
  * @swagger
  * tags:
  *   name: SearchUser
- *   description: Search for users by name or email
+ *   description: Search for users across multiple fields
  */
 /**
  * @swagger
  * /search-user:
  *   get:
- *     summary: Search users by multiple fields or return all users
+ *     summary: Search users across multiple fields (name, email, username, etc.)
  *     tags: [SearchUser]
  *     parameters:
  *       - in: query
- *         name: name
+ *         name: q
  *         schema:
  *           type: string
  *         required: false
- *         description: Search by user's first or last name (partial match)
+ *         description: "Search term to match against multiple fields (firstName, lastName, email, userName, designation, city, state, country, gender)"
  *       - in: query
- *         name: email
+ *         name: limit
  *         schema:
- *           type: string
+ *           type: integer
+ *           example: 10
  *         required: false
- *         description: Search by user's email (partial match)
- *       - in: query
- *         name: userName
- *         schema:
- *           type: string
- *         required: false
- *         description: Search by username (partial match)
- *       - in: query
- *         name: designation
- *         schema:
- *           type: string
- *         required: false
- *         description: Search by designation (partial match)
- *       - in: query
- *         name: city
- *         schema:
- *           type: string
- *         required: false
- *         description: Search by city (partial match)
- *       - in: query
- *         name: state
- *         schema:
- *           type: string
- *         required: false
- *         description: Search by state (partial match)
- *       - in: query
- *         name: country
- *         schema:
- *           type: string
- *         required: false
- *         description: Search by country (partial match)
- *       - in: query
- *         name: gender
- *         schema:
- *           type: string
- *           enum: [male, female, other]
- *         required: false
- *         description: Search by gender
+ *         description: "Maximum number of users to return (default: 10)"
  *     responses:
  *       200:
- *         description: Users found (or all users if no query provided)
+ *         description: "User(s) found"
  *         content:
  *           application/json:
  *             schema:
@@ -79,30 +43,43 @@ const router = Router();
  *                 message:
  *                   type: string
  *                   example: User(s) found
- *                 searchedUser:
+ *                 data:
  *                   type: array
  *                   items:
  *                     type: object
- *                     description: User object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         example: 651e8f3a4a8c7d1d2f7b1234
+ *                       firstName:
+ *                         type: string
+ *                         example: John
+ *                       lastName:
+ *                         type: string
+ *                         example: Doe
+ *                       email:
+ *                         type: string
+ *                         example: john.doe@example.com
+ *                       userName:
+ *                         type: string
+ *                         example: johndoe
+ *                       city:
+ *                         type: string
+ *                         example: New York
+ *                       country:
+ *                         type: string
+ *                         example: USA
+ *                       gender:
+ *                         type: string
+ *                         example: male
  *       404:
- *         description: No user found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 status:
- *                   type: string
- *                   example: not-found
- *                 message:
- *                   type: string
- *                   example: User not found
+ *         description: "No users found"
  *       500:
- *         description: Server error
+ *         description: "Server error"
  */
 
 router.get("/search-user", (req: Request, res: Response) => {
-    searchUsersController(req, res)
+  searchUsersController(req, res);
 });
 
 export default router;
